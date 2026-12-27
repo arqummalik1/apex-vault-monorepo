@@ -82,7 +82,7 @@ function makeStyles(colors: Palette) {
       backgroundColor: colors.background,
     },
     header: {
-      paddingHorizontal: 16,
+      paddingHorizontal: 20,
       paddingBottom: 8,
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
@@ -140,13 +140,13 @@ function makeStyles(colors: Palette) {
       flex: 1,
     },
     threadContent: {
-      paddingHorizontal: 16,
+      paddingHorizontal: 20,
       gap: 12,
     },
     bubble: {
-      borderRadius: 18,
+      borderRadius: 20,
       paddingHorizontal: 14,
-      paddingVertical: 10,
+      paddingVertical: 12,
       gap: 8,
       maxWidth: '92%' as const,
     },
@@ -159,6 +159,8 @@ function makeStyles(colors: Palette) {
       alignSelf: 'stretch' as const,
       maxWidth: '100%' as const,
       backgroundColor: colors.assistantBubble,
+      borderWidth: 1,
+      borderColor: colors.separator,
     },
     bubbleText: {
       ...type.body,
@@ -182,6 +184,8 @@ function makeStyles(colors: Palette) {
       borderRadius: 22,
       paddingHorizontal: 14,
       backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.separator,
       maxWidth: 240,
       justifyContent: 'center' as const,
     },
@@ -195,8 +199,8 @@ function makeStyles(colors: Palette) {
       right: 16,
     },
     composer: {
-      minHeight: 52,
-      borderRadius: 26,
+      minHeight: 56,
+      borderRadius: 28,
       paddingLeft: 16,
       paddingRight: 6,
       flexDirection: 'row' as const,
@@ -210,9 +214,9 @@ function makeStyles(colors: Palette) {
       color: colors.label,
     },
     send: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
+      width: 44,
+      height: 44,
+      borderRadius: 22,
       backgroundColor: colors.primary,
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
@@ -235,8 +239,8 @@ export default function ConciergeScreen() {
   const perkMap = useMemo(() => Object.fromEntries(perks.map((perk) => [perk.id, perk])), [perks]);
   const params = useLocalSearchParams<{ q?: string; perkId?: string }>();
   const emptyThread = messages.length === 1;
-  const composerBottom = keyboard > 0 ? keyboard + chrome.composerGap : Math.max(insets.bottom, 8) + chrome.composerGap;
-  const transcriptBottom = composerBottom + 64 + 16;
+  const composerBottom = keyboard > 0 ? keyboard + chrome.composerGap : Math.max(insets.bottom, 8);
+  const transcriptBottom = composerBottom + 72 + 16;
   const matched = profileIsComplete(eligibility.profile);
 
   useEffect(() => {
@@ -306,7 +310,10 @@ export default function ConciergeScreen() {
             </Text>
             <View style={[styles.prompts, { justifyContent: 'center', paddingTop: 8 }]}>
               {PROMPTS.map((prompt) => (
-                <Pressable key={prompt} onPress={() => void send(prompt)} style={styles.chip}>
+                <Pressable
+                  key={prompt}
+                  onPress={() => void send(prompt)}
+                  style={({ pressed }) => [styles.chip, pressed && { opacity: 0.78, transform: [{ scale: 0.98 }] }]}>
                   <Text style={styles.chipLabel}>{prompt}</Text>
                 </Pressable>
               ))}
@@ -349,7 +356,7 @@ export default function ConciergeScreen() {
       </ScrollView>
 
       <View pointerEvents="box-none" style={[styles.composerDock, { bottom: composerBottom }]}>
-        <LiquidGlassSurface radius={26} style={styles.composer}>
+        <LiquidGlassSurface radius={28} style={styles.composer}>
           <TextInput
             value={input}
             onChangeText={setInput}

@@ -124,7 +124,7 @@ function makeStyles(colors: Palette) {
       backgroundColor: colors.savedTint,
     },
     reserveFab: {
-      paddingRight: 76,
+      paddingRight: 84,
     },
     skeletonTile: {
       width: 44,
@@ -183,7 +183,7 @@ export function PerkCard({
             <Text style={styles.provider} numberOfLines={1}>
               {perk.provider}
             </Text>
-            <Text style={styles.title} numberOfLines={1}>
+            <Text style={styles.title} numberOfLines={2}>
               {subtitle}
             </Text>
             {match ? (
@@ -207,10 +207,11 @@ export function PerkCard({
         </View>
         <Pressable
           onPress={onToggleSave}
+          hitSlop={4}
           accessibilityRole="button"
           accessibilityLabel={saved ? `Remove ${perk.provider} from vault` : `Save ${perk.provider}`}
           accessibilityState={{ selected: saved }}
-          style={[styles.save, saved && styles.saveOn]}>
+          style={({ pressed }) => [styles.save, saved && styles.saveOn, pressed && { opacity: 0.72 }]}>
           <Ionicons
             name={saved ? 'bookmark' : 'bookmark-outline'}
             size={20}

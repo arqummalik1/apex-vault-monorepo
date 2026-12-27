@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Ionicons } from '@expo/vector-icons';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { useEligibility } from '@/context/EligibilityContext';
 import { hapticSuccess } from '@/lib/haptics';
@@ -22,17 +24,41 @@ function makeStyles(colors: Palette) {
     scrim: {
       flex: 1,
       backgroundColor: 'rgba(0,0,0,0.36)',
-      justifyContent: 'center' as const,
-      alignItems: 'center' as const,
-      padding: 20,
+      justifyContent: 'flex-end' as const,
     },
     sheet: {
       width: '100%' as const,
       maxWidth: 520,
+      alignSelf: 'center' as const,
       backgroundColor: colors.surface,
-      borderRadius: 20,
-      padding: 24,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      paddingHorizontal: 20,
+      paddingTop: 12,
+      paddingBottom: 28,
       gap: 12,
+    },
+    grabber: {
+      alignSelf: 'center' as const,
+      width: 36,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: colors.grabber,
+    },
+    header: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'space-between' as const,
+    },
+    close: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      backgroundColor: colors.surfaceRaised,
+      borderWidth: 1,
+      borderColor: colors.separator,
     },
     title: {
       ...type.sectionTitle,
@@ -54,10 +80,11 @@ function makeStyles(colors: Palette) {
       borderRadius: 12,
       paddingHorizontal: 12,
       backgroundColor: colors.surfaceNested,
+      borderWidth: 1,
+      borderColor: 'transparent',
     },
     choiceOn: {
       backgroundColor: colors.surfaceNested,
-      borderWidth: 1,
       borderColor: colors.label,
     },
     choiceLabel: {
@@ -95,6 +122,7 @@ export function EligibilitySheet() {
   const eligibility = useEligibility();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<EligibilityProfile>(eligibility.profile);
 
@@ -126,9 +154,15 @@ export function EligibilitySheet() {
       onShow={openReset}
       onRequestClose={eligibility.closeSheet}>
       <View style={styles.scrim}>
-        <View style={styles.sheet}>
-          <Text style={styles.title}>Match my perks</Text>
-          <Text style={styles.copy}>Four questions. Discover then ranks programs you can claim today</Text>
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
+          <View style={styles.grabber} />
+          <View style={styles.header}>
+            <Text style={styles.title}>Match my perks</Text>
+            <Pressable onPress={eligibility.closeSheet} style={styles.close} accessibilityLabel="Close">
+              <Ionicons name="close" size={20} color={colors.label} />
+            </Pressable>
+          </View>
+          <Text style={styles.copy}>Four questions. Discover then ranks programs you can claim today.</Text>
           <Text style={styles.progress}>Step {Math.min(step + 1, 4)} of 4</Text>
 
           {step === 0 ? (
@@ -159,7 +193,10 @@ export function EligibilitySheet() {
               {SETUP_OPTIONS.map((flag) => {
                 const on = draft.setup.includes(flag);
                 return (
-                  <Pressable key={flag} onPress={() => toggleSetup(flag)} style={[styles.choice, on && styles.choiceOn]}>
+                  <Pressable
+                    key={flag}
+                    onPress={() => toggleSetup(flag)}
+                    style={({ pressed }) => [styles.choice, on && styles.choiceOn, pressed && { opacity: 0.78 }]}>
                     <Text style={[styles.choiceLabel, on && styles.choiceLabelOn]}>{flag}</Text>
                   </Pressable>
                 );
@@ -245,7 +282,10 @@ function Choices<T extends string>({
   return (
     <View style={styles.choices}>
       {options.map((option) => (
-        <Pressable key={option} onPress={() => onPick(option)} style={[styles.choice, selected === option && styles.choiceOn]}>
+        <Pressable
+          key={option}
+          onPress={() => onPick(option)}
+          style={({ pressed }) => [styles.choice, selected === option && styles.choiceOn, pressed && { opacity: 0.78 }]}>
           <Text style={[styles.choiceLabel, selected === option && styles.choiceLabelOn]}>{option}</Text>
         </Pressable>
       ))}

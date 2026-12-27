@@ -41,7 +41,10 @@ export function AppearanceButton() {
                     setPreference(option.id);
                     setOpen(false);
                   }}
-                  style={styles.option}>
+                  style={[
+                    styles.option,
+                    option.id !== 'dark' ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.separator } : null,
+                  ]}>
                   <Text style={[styles.optionLabel, { color: colors.label }]}>{option.label}</Text>
                   {selected ? <Ionicons name="checkmark" size={18} color={colors.accent} /> : null}
                 </Pressable>
@@ -77,7 +80,7 @@ const styles = StyleSheet.create({
   },
   menu: {
     width: 220,
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: StyleSheet.hairlineWidth,
     paddingVertical: 8,
   },

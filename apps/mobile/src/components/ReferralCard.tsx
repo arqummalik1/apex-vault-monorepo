@@ -136,7 +136,10 @@ export function ReferralCard({
   return (
     <View
       nativeID={`feed-post-${post.id}`}
-      style={[styles.card, highlighted && { borderColor: colors.accent, backgroundColor: colors.accentSoft }]}>
+      style={[
+        styles.card,
+        highlighted && { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+      ]}>
       <View style={styles.top}>
         <FeedPreviewTile platform={post.platform} url={post.url} />
         <View style={styles.copy}>
@@ -153,7 +156,7 @@ export function ReferralCard({
         </View>
       </View>
       {post.note ? (
-        <Text style={styles.note} numberOfLines={2}>
+        <Text style={styles.note} numberOfLines={3}>
           {post.note}
         </Text>
       ) : null}
@@ -173,17 +176,20 @@ export function ReferralCard({
       <View style={styles.actions}>
         <Pressable
           onPress={() => void tapVote(1)}
-          style={[styles.action, vote === 1 && { backgroundColor: colors.successSoft }]}>
-          <Ionicons name="thumbs-up-outline" size={16} color={colors.label} />
-          <Text style={styles.actionLabel}>{post.upvoteCount}</Text>
+          style={({ pressed }) => [styles.action, vote === 1 && { backgroundColor: colors.successSoft }, pressed && { opacity: 0.78 }]}>
+          <Ionicons name={vote === 1 ? 'thumbs-up' : 'thumbs-up-outline'} size={16} color={vote === 1 ? colors.success : colors.label} />
+          <Text style={[styles.actionLabel, vote === 1 && { color: colors.success }]}>{post.upvoteCount}</Text>
         </Pressable>
         <Pressable
           onPress={() => void tapVote(-1)}
-          style={[styles.action, vote === -1 && { backgroundColor: colors.dangerSoft }]}>
-          <Ionicons name="thumbs-down-outline" size={16} color={colors.label} />
-          <Text style={styles.actionLabel}>{post.downvoteCount}</Text>
+          style={({ pressed }) => [styles.action, vote === -1 && { backgroundColor: colors.dangerSoft }, pressed && { opacity: 0.78 }]}>
+          <Ionicons name={vote === -1 ? 'thumbs-down' : 'thumbs-down-outline'} size={16} color={vote === -1 ? colors.danger : colors.label} />
+          <Text style={[styles.actionLabel, vote === -1 && { color: colors.danger }]}>{post.downvoteCount}</Text>
         </Pressable>
-        <Pressable accessibilityLabel={`Share ${post.platform} post`} onPress={() => void sharePost()} style={styles.action}>
+        <Pressable
+          accessibilityLabel={`Share ${post.platform} post`}
+          onPress={() => void sharePost()}
+          style={({ pressed }) => [styles.action, pressed && { opacity: 0.78 }]}>
           <Ionicons name="share-outline" size={16} color={colors.label} />
           <Text style={styles.actionLabel}>Share</Text>
         </Pressable>

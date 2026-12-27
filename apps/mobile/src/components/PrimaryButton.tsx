@@ -1,11 +1,12 @@
 import { Pressable, Text } from 'react-native';
 
 import { hapticImpact } from '@/lib/haptics';
+import { useTheme } from '@/theme/ThemeContext';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import type { Palette } from '@/theme/palettes';
 import { radii, type } from '@/theme/tokens';
 
-function makeStyles(colors: Palette) {
+function makeStyles(colors: Palette, scheme: 'light' | 'dark') {
   return {
     base: {
       minHeight: 52,
@@ -20,7 +21,7 @@ function makeStyles(colors: Palette) {
     ghost: {
       backgroundColor: colors.surfaceRaised,
       borderWidth: 1,
-      borderColor: colors.separator,
+      borderColor: scheme === 'dark' ? 'rgba(255, 255, 255, 0.16)' : colors.separator,
     },
     pressed: {
       opacity: 0.84,
@@ -45,7 +46,8 @@ export function PrimaryButton({
   onPress: () => void;
   tone?: 'primary' | 'ghost';
 }) {
-  const styles = useThemedStyles(makeStyles);
+  const { scheme } = useTheme();
+  const styles = useThemedStyles((colors) => makeStyles(colors, scheme));
   return (
     <Pressable
       onPress={() => {

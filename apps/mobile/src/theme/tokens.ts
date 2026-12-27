@@ -88,7 +88,7 @@ export const chrome = {
   composerGap: 8,
   scrollClearance: 12,
   fabSize: 56,
-  fabGap: 16,
+  fabGap: 12,
   discoverFabClearance: 96,
 } as const;
 

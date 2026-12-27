@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Ionicons } from '@expo/vector-icons';
 import { AppearanceButton } from '@/components/AppearanceButton';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { PerkCard } from '@/components/PerkCard';
@@ -73,17 +75,41 @@ function makeStyles(colors: Palette) {
     modalScrim: {
       flex: 1,
       backgroundColor: 'rgba(0,0,0,0.36)',
-      justifyContent: 'center' as const,
-      alignItems: 'center' as const,
-      padding: 20,
+      justifyContent: 'flex-end' as const,
     },
     modal: {
       width: '100%' as const,
       maxWidth: 520,
+      alignSelf: 'center' as const,
       backgroundColor: colors.surface,
-      borderRadius: 20,
-      padding: 24,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      paddingHorizontal: 20,
+      paddingTop: 12,
+      paddingBottom: 28,
       gap: 12,
+    },
+    grabber: {
+      alignSelf: 'center' as const,
+      width: 36,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: colors.grabber,
+    },
+    modalHeader: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'space-between' as const,
+    },
+    close: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      backgroundColor: colors.surfaceRaised,
+      borderWidth: 1,
+      borderColor: colors.separator,
     },
     modalTitle: {
       ...type.sectionTitle,
@@ -117,6 +143,7 @@ export default function RadarScreen() {
   const radar = useRadar();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [provider, setProvider] = useState('');
   const [title, setTitle] = useState('');
@@ -204,8 +231,14 @@ export default function RadarScreen() {
 
       <Modal visible={open} animationType="fade" transparent onRequestClose={() => setOpen(false)}>
         <View style={styles.modalScrim}>
-          <View style={styles.modal}>
-            <Text style={styles.modalTitle}>Submit a perk</Text>
+          <View style={[styles.modal, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
+            <View style={styles.grabber} />
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Submit a perk</Text>
+              <Pressable onPress={() => setOpen(false)} style={styles.close} accessibilityLabel="Close">
+                <Ionicons name="close" size={20} color={colors.label} />
+              </Pressable>
+            </View>
             <Text style={styles.runCopy}>Share a public program or invite benefit. Do not paste private referral codes</Text>
             <TextInput value={provider} onChangeText={setProvider} placeholder="Provider" placeholderTextColor={colors.placeholder} style={styles.input} />
             <TextInput value={title} onChangeText={setTitle} placeholder="Perk title" placeholderTextColor={colors.placeholder} style={styles.input} />

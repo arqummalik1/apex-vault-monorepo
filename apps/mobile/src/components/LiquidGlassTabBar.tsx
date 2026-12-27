@@ -13,7 +13,7 @@ import { useTabBarHidden } from '@/lib/keyboard';
 import { useTheme } from '@/theme/ThemeContext';
 import { chrome, fonts } from '@/theme/tokens';
 
-const LENS_INSET = 4;
+const LENS_INSET = 8;
 
 const ICONS: Record<string, { idle: keyof typeof Ionicons.glyphMap; active: keyof typeof Ionicons.glyphMap }> = {
   index: { idle: 'grid-outline', active: 'grid' },
@@ -186,8 +186,8 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
                 {
                   backgroundColor: colors.lensFill,
                   width: lensWidth,
-                  height: chrome.tabBarHeight - LENS_INSET * 2,
-                  borderRadius: (chrome.tabBarHeight - LENS_INSET * 2) / 2,
+                  height: 48,
+                  borderRadius: 24,
                   transform: [
                     { translateX: Animated.subtract(lensX, lensWidth / 2) },
                     {
@@ -218,7 +218,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
                     style={styles.item}>
                     <Ionicons
                       name={selected ? icons.active : icons.idle}
-                      size={22}
+                      size={24}
                       color={selected ? colors.label : colors.inkMuted}
                     />
                     <Text
@@ -274,12 +274,14 @@ const styles = StyleSheet.create({
     minWidth: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: 3,
     paddingHorizontal: 2,
+    paddingTop: 1,
   },
   label: {
     fontSize: 11,
     lineHeight: 14,
+    letterSpacing: 0.22,
     textAlign: 'center',
   },
 });

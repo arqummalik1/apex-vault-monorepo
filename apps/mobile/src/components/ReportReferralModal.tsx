@@ -1,7 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { useTheme } from '@/theme/ThemeContext';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import type { Palette } from '@/theme/palettes';
 import { type } from '@/theme/tokens';
@@ -12,17 +15,41 @@ function makeStyles(colors: Palette) {
     scrim: {
       flex: 1,
       backgroundColor: 'rgba(0,0,0,0.36)',
-      justifyContent: 'center' as const,
-      alignItems: 'center' as const,
-      padding: 20,
+      justifyContent: 'flex-end' as const,
     },
     modal: {
       width: '100%' as const,
       maxWidth: 520,
+      alignSelf: 'center' as const,
       backgroundColor: colors.surface,
-      borderRadius: 20,
-      padding: 24,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      paddingHorizontal: 20,
+      paddingTop: 12,
+      paddingBottom: 28,
       gap: 12,
+    },
+    grabber: {
+      alignSelf: 'center' as const,
+      width: 36,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: colors.grabber,
+    },
+    header: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'space-between' as const,
+    },
+    close: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      backgroundColor: colors.surfaceRaised,
+      borderWidth: 1,
+      borderColor: colors.separator,
     },
     title: {
       ...type.sectionTitle,
@@ -86,6 +113,8 @@ export function ReportReferralModal({
   onBlock: () => Promise<void>;
 }) {
   const styles = useThemedStyles(makeStyles);
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [reason, setReason] = useState<ReportReason>('spam');
   const [busy, setBusy] = useState(false);
 
@@ -94,8 +123,14 @@ export function ReportReferralModal({
   return (
     <Modal visible animationType="fade" transparent onRequestClose={onClose}>
       <View style={styles.scrim}>
-        <View style={styles.modal}>
-          <Text style={styles.title}>Report post</Text>
+        <View style={[styles.modal, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
+          <View style={styles.grabber} />
+          <View style={styles.header}>
+            <Text style={styles.title}>Report post</Text>
+            <Pressable onPress={onClose} style={styles.close} accessibilityLabel="Close">
+              <Ionicons name="close" size={20} color={colors.label} />
+            </Pressable>
+          </View>
           <Text style={styles.copy}>
             Flag {post.platform} if the invite is spam, expired, misleading, or abusive. Reported posts hide on this
             device
@@ -105,7 +140,7 @@ export function ReportReferralModal({
               <Pressable
                 key={item.id}
                 onPress={() => setReason(item.id)}
-                style={[styles.reason, reason === item.id && styles.reasonOn]}>
+                style={({ pressed }) => [styles.reason, reason === item.id && styles.reasonOn, pressed && { opacity: 0.78 }]}>
                 <Text style={[styles.reasonLabel, reason === item.id && styles.reasonLabelOn]}>{item.label}</Text>
               </Pressable>
             ))}

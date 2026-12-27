@@ -13,7 +13,7 @@ function makeStyles(colors: Palette) {
   return {
     card: {
       backgroundColor: colors.surface,
-      borderRadius: radii.md,
+      borderRadius: 20,
       padding: 16,
       gap: 8,
     },

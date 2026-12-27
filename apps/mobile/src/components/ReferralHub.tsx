@@ -32,9 +32,10 @@ function makeStyles(colors: Palette) {
       ...type.detailTitle,
       color: colors.label,
       letterSpacing: 2.2,
+      flex: 1,
       fontVariant: ['tabular-nums'] as ('tabular-nums')[],
     },
-    row: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8 },
+    row: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: 8 },
     iconBtn: {
       width: 44,
       height: 44,
@@ -125,7 +126,15 @@ export function ReferralHub() {
           count={member.profile.referralCount}
           nodes={MILESTONES.map((item) => ({
             count: item.count,
-            label: member.profile.claimedMilestones.includes(item.count) ? 'Claimed' : item.title,
+            label: member.profile.claimedMilestones.includes(item.count)
+              ? 'Claimed'
+              : item.count === 1
+                ? 'Push alerts'
+                : item.count === 3
+                  ? 'Circle Pro'
+                  : item.count === 5
+                    ? 'Boosted slot'
+                    : 'Founding',
           }))}
           onPressNode={(count) => void claim(count)}
         />

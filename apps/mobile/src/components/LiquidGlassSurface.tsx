@@ -46,6 +46,9 @@ export function LiquidGlassSurface({
       borderRadius: radius,
       borderColor: colors.glassHairline,
       shadowColor: colors.shadow,
+      shadowOpacity: scheme === 'dark' ? 0.9 : 1,
+      shadowRadius: scheme === 'dark' ? 16 : 24,
+      shadowOffset: { width: 0, height: scheme === 'dark' ? 6 : 8 },
     },
     style,
   ];
@@ -61,8 +64,8 @@ export function LiquidGlassSurface({
           shell,
           {
             backgroundColor: colors.glassTint,
-            backdropFilter: 'blur(20px) saturate(180%)',
-            WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+            backdropFilter: 'blur(24px) saturate(180%)',
+            WebkitBackdropFilter: 'blur(24px) saturate(180%)',
           } as ViewStyle,
         ]}>
         <View pointerEvents="none" style={[styles.rim, { borderRadius: radius, borderColor: colors.glassRim }]} />
@@ -95,7 +98,7 @@ const styles = StyleSheet.create({
   shell: {
     borderWidth: StyleSheet.hairlineWidth,
     shadowOpacity: 1,
-    shadowRadius: 18,
+    shadowRadius: 24,
     shadowOffset: { width: 0, height: 8 },
     elevation: 8,
     overflow: 'hidden',

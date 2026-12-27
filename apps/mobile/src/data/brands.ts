@@ -99,9 +99,9 @@ export const BRANDS: Record<string, BrandSpec> = {
   ),
   Resend: neutral('R', BRAND_MARKS.Resend),
   'Hugging Face': tinted(
-    '#FFD21E',
-    { light: '#FFFAE4', dark: '#49401E' },
-    { light: '#A88B14', dark: '#FFD21E' },
+    '#E07A5F',
+    { light: '#F8EEE8', dark: '#322824' },
+    { light: '#9A3412', dark: '#E07A5F' },
     BRAND_MARKS['Hugging Face'],
     'H',
   ),

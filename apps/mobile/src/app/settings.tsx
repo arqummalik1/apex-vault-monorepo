@@ -27,13 +27,13 @@ const APPEARANCE: { id: ThemePreference; label: string }[] = [
 function makeStyles(colors: Palette) {
   return {
     backBtn: {
-      minHeight: 44,
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center' as const,
       justifyContent: 'center' as const,
+      backgroundColor: colors.surface,
       alignSelf: 'flex-start' as const,
-    },
-    back: {
-      ...type.body,
-      color: colors.label,
     },
     title: {
       ...type.largeTitle,
@@ -45,7 +45,7 @@ function makeStyles(colors: Palette) {
     },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 16,
+      borderRadius: 20,
       overflow: 'hidden' as const,
     },
     padded: {
@@ -131,8 +131,8 @@ export default function SettingsScreen() {
 
   return (
     <Screen tabbed={false}>
-      <Pressable onPress={() => router.back()} style={styles.backBtn}>
-        <Text style={styles.back}>Back</Text>
+      <Pressable onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Back">
+        <Ionicons name="chevron-back" size={22} color={colors.label} />
       </Pressable>
       <Text style={styles.title}>Settings</Text>
       <Text style={styles.lede}>Appearance, privacy, terms, and account controls. Demo mode keeps data on this device</Text>
@@ -144,7 +144,11 @@ export default function SettingsScreen() {
             <Pressable
               key={option.id}
               onPress={() => setPreference(option.id)}
-              style={[styles.row, index < APPEARANCE.length - 1 && styles.rowBorder]}>
+              style={({ pressed }) => [
+                styles.row,
+                index < APPEARANCE.length - 1 && styles.rowBorder,
+                pressed && { opacity: 0.72 },
+              ]}>
               <Text style={styles.rowLabel}>{option.label}</Text>
               {preference === option.id ? <Ionicons name="checkmark" size={20} color={colors.accent} /> : null}
             </Pressable>

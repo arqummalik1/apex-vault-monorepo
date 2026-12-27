@@ -32,7 +32,7 @@ export function BrandIcon({
 
   const tile = onCard ? membership.badgeTile : spec.tile[scheme];
   const glyph = onCard ? (spec.color ? spec.glyph.dark : membership.text) : spec.glyph[scheme];
-  const ring = onCard ? membership.badgeRing : colors.glassHairline;
+  const ring = onCard ? membership.badgeRing : colors.brandRing;
 
   return (
     <View

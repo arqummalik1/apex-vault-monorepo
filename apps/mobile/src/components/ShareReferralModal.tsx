@@ -1,5 +1,7 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chip } from '@/components/Chip';
 import { PrimaryButton } from '@/components/PrimaryButton';
@@ -24,20 +26,44 @@ function makeStyles(colors: Palette) {
     scrim: {
       flex: 1,
       backgroundColor: 'rgba(0,0,0,0.36)',
-      justifyContent: 'center' as const,
-      alignItems: 'center' as const,
-      padding: 20,
+      justifyContent: 'flex-end' as const,
     },
     modal: {
       width: '100%' as const,
       maxWidth: 520,
       maxHeight: '90%' as const,
+      alignSelf: 'center' as const,
       backgroundColor: colors.surface,
-      borderRadius: 20,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
     },
     content: {
-      padding: 24,
+      paddingHorizontal: 20,
+      paddingTop: 12,
+      paddingBottom: 28,
       gap: 12,
+    },
+    grabber: {
+      alignSelf: 'center' as const,
+      width: 36,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: colors.grabber,
+    },
+    header: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'space-between' as const,
+    },
+    close: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      backgroundColor: colors.surfaceRaised,
+      borderWidth: 1,
+      borderColor: colors.separator,
     },
     title: {
       ...type.sectionTitle,
@@ -88,6 +114,7 @@ export function ShareReferralModal({
 }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState<ReferralDraft>(EMPTY);
   const [error, setError] = useState('');
 
@@ -112,8 +139,16 @@ export function ShareReferralModal({
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
       <View style={styles.scrim}>
         <View style={styles.modal}>
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <Text style={styles.title}>Share invite or link</Text>
+          <ScrollView
+            contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}
+            keyboardShouldPersistTaps="handled">
+            <View style={styles.grabber} />
+            <View style={styles.header}>
+              <Text style={styles.title}>Share invite or link</Text>
+              <Pressable onPress={onClose} style={styles.close} accessibilityLabel="Close">
+                <Ionicons name="close" size={20} color={colors.label} />
+              </Pressable>
+            </View>
             <Text style={styles.copy}>Post a referral you are allowed to share. Example posts stay labeled, and Apex Vault never invents official promo codes</Text>
             <TextInput
               value={draft.platform}

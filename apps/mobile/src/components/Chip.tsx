@@ -7,14 +7,19 @@ import { radii, type } from '@/theme/tokens';
 function makeStyles(colors: Palette) {
   return {
     chip: {
+      height: 36,
       minHeight: 36,
       justifyContent: 'center' as const,
+      alignItems: 'center' as const,
       borderRadius: radii.pill,
-      paddingHorizontal: 14,
+      paddingHorizontal: 12,
       backgroundColor: colors.surfaceRaised,
+      borderWidth: 1,
+      borderColor: colors.separator,
     },
     chipOn: {
       backgroundColor: colors.label,
+      borderColor: colors.label,
     },
     label: {
       ...type.callout,
@@ -37,7 +42,10 @@ export function Chip({
 }) {
   const styles = useThemedStyles(makeStyles);
   return (
-    <Pressable onPress={onPress} style={[styles.chip, active && styles.chipOn]}>
+    <Pressable
+      onPress={onPress}
+      hitSlop={4}
+      style={({ pressed }) => [styles.chip, active && styles.chipOn, pressed && { opacity: 0.8, transform: [{ scale: 0.98 }] }]}>
       <Text style={[styles.label, active && styles.labelOn]}>{label}</Text>
     </Pressable>
   );

@@ -55,7 +55,7 @@ export function FeedPreviewTile({
         borderCurve: 'continuous',
         backgroundColor: colors.brandTileNeutral,
         borderWidth: 1,
-        borderColor: colors.glassHairline,
+        borderColor: colors.brandRing,
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',

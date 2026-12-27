@@ -37,8 +37,19 @@ export function StackedBar({ segments, height = 12 }: { segments: ChartSegment[]
       {total > 0
         ? segments
             .filter((item) => item.value > 0)
-            .map((item) => (
-              <View key={item.key} style={{ flex: item.value, backgroundColor: item.color, height }} />
+            .map((item, index, list) => (
+              <View
+                key={item.key}
+                style={{
+                  flex: item.value,
+                  backgroundColor: item.color,
+                  height,
+                  borderTopLeftRadius: index === 0 ? 999 : 0,
+                  borderBottomLeftRadius: index === 0 ? 999 : 0,
+                  borderTopRightRadius: index === list.length - 1 ? 999 : 0,
+                  borderBottomRightRadius: index === list.length - 1 ? 999 : 0,
+                }}
+              />
             ))
         : null}
     </View>
@@ -96,7 +107,17 @@ export function ProgressRing({
         />
       </Svg>
       {hideLabel ? null : (
-        <Text style={[type.callout, { position: 'absolute', color: colors.label, fontVariant: ['tabular-nums'] }]}>{label}</Text>
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' }}>
+          <Text
+            style={[
+              size >= 100 ? type.headline : type.callout,
+              { color: colors.label, fontVariant: ['tabular-nums'], textAlign: 'center' },
+            ]}>
+            {label}
+          </Text>
+        </View>
       )}
     </View>
   );
@@ -151,9 +172,13 @@ export function DonutChart({
               })
           : null}
       </Svg>
-      <View style={{ position: 'absolute', alignItems: 'center' }}>
-        <Text style={[type.sectionTitle, { color: colors.label, fontVariant: ['tabular-nums'] }]}>{centerValue}</Text>
-        <Text style={[type.caption, { color: colors.secondaryLabel }]}>{centerCaption}</Text>
+      <View
+        pointerEvents="none"
+        style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontFamily: type.sectionTitle.fontFamily, fontSize: 22, lineHeight: 26, color: colors.label, fontVariant: ['tabular-nums'], textAlign: 'center' }}>
+          {centerValue}
+        </Text>
+        <Text style={[type.caption, { color: colors.secondaryLabel, textAlign: 'center' }]}>{centerCaption}</Text>
       </View>
     </View>
   );
@@ -167,8 +192,28 @@ export function SentimentBar({ good, bad }: { good: number; bad: number }) {
       <View style={{ height: 8, borderRadius: 999, overflow: 'hidden', flexDirection: 'row', backgroundColor: colors.chartTrack }}>
         {total > 0 ? (
           <>
-            <View style={{ flex: Math.max(good, 0.0001), backgroundColor: colors.success }} />
-            <View style={{ flex: Math.max(bad, 0.0001), backgroundColor: colors.danger }} />
+            <View
+              style={{
+                flex: Math.max(good, 0.0001),
+                backgroundColor: colors.success,
+                borderTopLeftRadius: 999,
+                borderBottomLeftRadius: 999,
+                borderTopRightRadius: bad <= 0 ? 999 : 0,
+                borderBottomRightRadius: bad <= 0 ? 999 : 0,
+              }}
+            />
+            {bad > 0 ? (
+              <View
+                style={{
+                  flex: Math.max(bad, 0.0001),
+                  backgroundColor: colors.danger,
+                  borderTopRightRadius: 999,
+                  borderBottomRightRadius: 999,
+                  borderTopLeftRadius: good <= 0 ? 999 : 0,
+                  borderBottomLeftRadius: good <= 0 ? 999 : 0,
+                }}
+              />
+            ) : null}
           </>
         ) : null}
       </View>
@@ -201,51 +246,47 @@ export function MilestoneLadder({
   return (
     <View style={{ gap: 12 }}>
       <Text style={[type.callout, { color: colors.label, fontVariant: ['tabular-nums'] }]}>{count} friends joined</Text>
-      <View style={{ height: 28, justifyContent: 'center' }}>
-        <View style={{ height: 6, borderRadius: 999, backgroundColor: colors.chartTrack, overflow: 'hidden' }}>
+      <View>
+        <View style={{ position: 'absolute', left: '12.5%', right: '12.5%', top: 11, height: 6, borderRadius: 999, backgroundColor: colors.chartTrack, overflow: 'hidden' }}>
           <View style={{ width: `${fill * 100}%`, height: 6, backgroundColor: colors.accent }} />
         </View>
-        <View style={{ position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row' }}>
           {nodes.map((node) => {
             const reached = count >= node.count;
             const current = next === node.count;
             return (
-              <Pressable
-                key={node.count}
-                accessibilityRole="button"
-                accessibilityLabel={`${node.count} friends, ${node.label}`}
-                onPress={() => onPressNode?.(node.count)}
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 14,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: reached ? colors.accent : colors.surface,
-                  borderWidth: reached ? 0 : current ? 2 : 1.5,
-                  borderColor: reached ? colors.accent : current ? colors.accent : colors.chartMuted,
-                }}>
-                {reached ? (
-                  <Ionicons name="checkmark" size={14} color={colors.onAccent} />
-                ) : (
-                  <Text style={[type.caption, { color: colors.inkMuted }]}>{node.count}</Text>
-                )}
-              </Pressable>
+              <View key={node.count} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${node.count} friends, ${node.label}`}
+                  hitSlop={8}
+                  onPress={() => onPressNode?.(node.count)}
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 14,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: reached ? colors.accent : colors.surface,
+                    borderWidth: reached ? 0 : current ? 2 : 1.5,
+                    borderColor: reached ? colors.accent : current ? colors.accent : colors.chartMuted,
+                  }}>
+                  {reached ? (
+                    <Ionicons name="checkmark" size={14} color={colors.onAccent} />
+                  ) : (
+                    <Text style={[type.caption, { color: colors.inkMuted, fontVariant: ['tabular-nums'] }]}>{node.count}</Text>
+                  )}
+                </Pressable>
+                <Text style={[type.caption, { color: colors.label, fontVariant: ['tabular-nums'] }]}>{node.count}</Text>
+                {node.label ? (
+                  <Text style={[type.micro, { color: colors.secondaryLabel, textAlign: 'center', minHeight: 28 }]} numberOfLines={2}>
+                    {node.label}
+                  </Text>
+                ) : null}
+              </View>
             );
           })}
         </View>
-      </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        {nodes.map((node) => (
-          <View key={node.count} style={{ width: 72, alignItems: 'center' }}>
-            <Text style={[type.caption, { color: colors.label }]}>{node.count}</Text>
-            {node.label ? (
-              <Text style={[type.micro, { color: colors.secondaryLabel, textAlign: 'center' }]} numberOfLines={2}>
-                {node.label}
-              </Text>
-            ) : null}
-          </View>
-        ))}
       </View>
     </View>
   );

@@ -75,6 +75,8 @@ function makeStyles(colors: Palette) {
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
       backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.separator,
     },
     actionLabel: {
       ...type.micro,
@@ -85,6 +87,7 @@ function makeStyles(colors: Palette) {
       borderTopLeftRadius: radii.sheet,
       borderTopRightRadius: radii.sheet,
       marginHorizontal: -spacing.xl,
+      marginTop: -20,
       paddingHorizontal: spacing.xl,
       paddingTop: 12,
       paddingBottom: 8,
@@ -102,12 +105,19 @@ function makeStyles(colors: Palette) {
       minHeight: 44,
       backgroundColor: colors.surfaceRaised,
       borderRadius: radii.pill,
+      borderWidth: 1,
+      borderColor: colors.separator,
       color: colors.label,
       paddingHorizontal: spacing.lg,
     },
     pills: {
       gap: spacing.sm,
-      paddingRight: spacing.sm,
+      paddingRight: spacing.xl,
+    },
+    sorts: {
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      gap: 6,
     },
     list: {
       gap: spacing.sm,
@@ -240,7 +250,7 @@ export default function DiscoverScreen() {
                     <View style={[styles.dot, { backgroundColor: item.color }]} />
                     <Text style={styles.caption}>{item.label}</Text>
                   </View>
-                  <Text style={[type.caption, { color: colors.label, fontVariant: ['tabular-nums'] }]}>
+                  <Text style={[type.caption, { color: colors.label, fontVariant: ['tabular-nums'], paddingLeft: 14 }]}>
                     {formatUsdFull(item.value)}
                   </Text>
                 </View>
@@ -256,7 +266,10 @@ export default function DiscoverScreen() {
             { label: 'Feed', icon: 'chatbubbles-outline' as const, onPress: () => router.push('/feed') },
             { label: 'Invite', icon: 'person-add-outline' as const, onPress: () => router.push('/invite') },
           ].map((item) => (
-            <Pressable key={item.label} onPress={item.onPress} style={styles.action}>
+            <Pressable
+              key={item.label}
+              onPress={item.onPress}
+              style={({ pressed }) => [styles.action, pressed && { opacity: 0.72, transform: [{ scale: 0.98 }] }]}>
               <View style={styles.actionCircle}>
                 <Ionicons name={item.icon} size={20} color={colors.label} />
               </View>
@@ -279,11 +292,16 @@ export default function DiscoverScreen() {
               <Chip key={item} label={item} active={category === item} onPress={() => setCategory(item)} />
             ))}
           </ScrollView>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pills}>
+          <View style={styles.sorts}>
             {SORTS.map((item) => (
-              <Chip key={item} label={item} active={sort === item} onPress={() => setSort(item)} />
+              <Chip
+                key={item}
+                label={item === 'Zero-Equity' ? 'No equity' : item === 'Highest Value' ? 'Highest' : item === 'Free Tier' ? 'Free' : item}
+                active={sort === item}
+                onPress={() => setSort(item)}
+              />
             ))}
-          </ScrollView>
+          </View>
           {matched ? (
             <Pressable onPress={() => setShowAll((current) => !current)}>
               <Text style={[type.callout, { color: colors.label }]}>

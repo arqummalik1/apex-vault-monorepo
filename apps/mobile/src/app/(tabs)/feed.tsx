@@ -30,6 +30,13 @@ function makeStyles(colors: Palette) {
       justifyContent: 'space-between' as const,
       gap: 12,
     },
+    composeHit: {
+      width: 44,
+      height: 44,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      marginBottom: 2,
+    },
     compose: {
       width: 36,
       height: 36,
@@ -37,7 +44,6 @@ function makeStyles(colors: Palette) {
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
       backgroundColor: colors.primary,
-      marginBottom: 4,
     },
     segs: {
       flexDirection: 'row' as const,
@@ -48,7 +54,7 @@ function makeStyles(colors: Palette) {
     },
     seg: {
       flex: 1,
-      minHeight: 36,
+      minHeight: 44,
       borderRadius: 999,
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
@@ -135,21 +141,30 @@ export default function FeedScreen() {
               if (ok) setOpen(true);
             });
           }}
-          style={styles.compose}>
-          <Ionicons name="add" size={20} color={colors.onPrimary} />
+          style={styles.composeHit}>
+          <View style={styles.compose}>
+            <Ionicons name="add" size={20} color={colors.onPrimary} />
+          </View>
         </Pressable>
       </View>
 
       <View style={styles.segs}>
         {FILTERS.map((item) => (
-          <Pressable key={item} onPress={() => setFilter(item)} style={[styles.seg, filter === item && styles.segOn]}>
+          <Pressable
+            key={item}
+            onPress={() => setFilter(item)}
+            style={({ pressed }) => [styles.seg, filter === item && styles.segOn, pressed && { opacity: 0.78 }]}>
             <Text style={[styles.segLabel, filter === item && styles.segLabelOn]} numberOfLines={1}>
               {item}
             </Text>
           </Pressable>
         ))}
       </View>
-      <Pressable onPress={() => setSortNew((current) => !current)}>
+      <Pressable
+        onPress={() => setSortNew((current) => !current)}
+        accessibilityRole="button"
+        accessibilityLabel={sortNew ? 'Sort by top' : 'Sort by newest'}
+        style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
         <Text style={[type.caption, { color: colors.secondaryLabel }]}>{sortNew ? 'New' : 'Top'}</Text>
       </Pressable>
 

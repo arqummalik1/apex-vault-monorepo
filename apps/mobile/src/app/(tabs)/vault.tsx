@@ -37,7 +37,7 @@ function makeStyles(colors: Palette) {
     },
     legendLeft: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8 },
     dot: { width: 8, height: 8, borderRadius: 4 },
-    empty: { alignItems: 'center' as const, gap: 8 },
+    empty: { alignItems: 'center' as const, gap: 10, paddingTop: 8, paddingBottom: 12 },
     notes: { gap: spacing.sm },
     input: {
       ...type.body,

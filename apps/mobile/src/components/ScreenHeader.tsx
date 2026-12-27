@@ -32,15 +32,24 @@ export function ScreenHeader({
               ? router.push('/settings')
               : void auth.requireSignIn('Sign in to sync My Vault and claim referral milestones.')
           }
+          hitSlop={4}
           style={{
-            width: 36,
-            height: 36,
-            borderRadius: 18,
+            width: 44,
+            height: 44,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: scheme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.70)',
           }}>
-          <Ionicons name="person-outline" size={18} color={colors.label} />
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: scheme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.70)',
+            }}>
+            <Ionicons name="person-outline" size={18} color={colors.label} />
+          </View>
         </Pressable>
       </View>
       <View style={{ gap: 4 }}>

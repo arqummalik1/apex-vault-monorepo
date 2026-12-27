@@ -67,8 +67,8 @@ function makeStyles(colors: Palette) {
       backgroundColor: colors.chartTrack,
       position: 'absolute' as const,
       left: 11,
-      top: 12,
-      bottom: 12,
+      top: 22,
+      bottom: 22,
     },
     node: {
       width: 24,
@@ -129,7 +129,7 @@ export default function PerkDetailScreen() {
       </View>
 
       <View style={styles.banner}>
-        <Svg pointerEvents="none" width="100%" height={168} viewBox="0 0 320 168" style={{ position: 'absolute', right: 0, top: 0, opacity: 0.1 }}>
+        <Svg pointerEvents="none" width="100%" height={168} viewBox="0 0 320 168" style={{ position: 'absolute', right: 0, top: 0, opacity: 0.18 }}>
           <Circle cx="260" cy="36" r="54" fill="none" stroke={colors.label} strokeWidth={1.7} />
           <Circle cx="260" cy="36" r="34" fill="none" stroke={colors.label} strokeWidth={1.7} />
           <Path d="M180 140 H320 M200 120 H320 M220 100 H320" stroke={colors.label} strokeWidth={1.7} />
@@ -190,12 +190,12 @@ export default function PerkDetailScreen() {
                   void eligibility.toggleCheck(perk.id, index);
                   if (!done) void hapticSuccess();
                 }}
-                style={[styles.row, { alignItems: 'flex-start', paddingVertical: 8 }]}>
+                style={[styles.row, { alignItems: 'flex-start', paddingVertical: 10, minHeight: 44 }]}>
                 <View
                   style={[
                     styles.node,
                     {
-                      backgroundColor: done ? colors.accent : colors.surface,
+                      backgroundColor: done ? colors.accent : current ? colors.surface : colors.chartTrack,
                       borderWidth: done ? 0 : 2,
                       borderColor: current ? colors.accent : colors.chartTrack,
                     },

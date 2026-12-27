@@ -46,6 +46,7 @@ export type Palette = {
   valuePillText: string;
   brandTileNeutral: string;
   brandGlyphNeutral: string;
+  brandRing: string;
   savedTint: string;
   savedGlyph: string;
   cloud: string;
@@ -79,7 +80,7 @@ export const palettes: Record<ResolvedScheme, Palette> = {
     successSoft: '#E5F6EC',
     danger: '#B42318',
     dangerSoft: '#FDECEA',
-    warning: '#8A5A00',
+    warning: '#9A3412',
     skySoft: '#DCEEF4',
     lilacSoft: '#EEEAF6',
     peachSoft: '#F8EEE8',
@@ -98,6 +99,7 @@ export const palettes: Record<ResolvedScheme, Palette> = {
     valuePillText: '#0B6B56',
     brandTileNeutral: '#E7EEEF',
     brandGlyphNeutral: '#101418',
+    brandRing: 'rgba(16, 24, 28, 0.10)',
     savedTint: '#DDF5EC',
     savedGlyph: '#0C7A62',
     cloud: 'rgba(255, 255, 255, 0.35)',
@@ -133,21 +135,22 @@ export const palettes: Record<ResolvedScheme, Palette> = {
     skySoft: '#1A3038',
     lilacSoft: '#262433',
     peachSoft: '#322824',
-    chartTrack: '#2A383E',
+    chartTrack: '#3A4C54',
     chartInk: '#F3F6F7',
-    chartMuted: '#4E626A',
-    glassTint: 'rgba(24, 33, 38, 0.88)',
+    chartMuted: '#6A8088',
+    glassTint: 'rgba(24, 33, 38, 0.62)',
     glassFallback: 'rgba(24, 33, 38, 0.94)',
     glassRim: 'rgba(255, 255, 255, 0.14)',
     glassHairline: 'rgba(255, 255, 255, 0.08)',
     lensFill: 'rgba(255, 255, 255, 0.12)',
     shadow: 'rgba(0, 0, 0, 0.35)',
-    userBubble: '#243238',
+    userBubble: '#314850',
     assistantBubble: '#182126',
     valuePillBg: '#16352E',
     valuePillText: '#5EE0BE',
     brandTileNeutral: '#243238',
     brandGlyphNeutral: '#F3F6F7',
+    brandRing: 'rgba(255, 255, 255, 0.12)',
     savedTint: '#16352E',
     savedGlyph: '#3DDCB0',
     cloud: 'rgba(255, 255, 255, 0.08)',
