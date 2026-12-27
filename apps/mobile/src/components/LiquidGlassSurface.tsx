@@ -42,12 +42,14 @@ export function LiquidGlassSurface({
   radius = 28,
   interactive = false,
   prominent = false,
+  opaque = false,
   style,
 }: {
   children?: ReactNode;
   radius?: number;
   interactive?: boolean;
   prominent?: boolean;
+  opaque?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const { scheme, colors } = useTheme();
@@ -109,9 +111,9 @@ export function LiquidGlassSurface({
   );
 
   let content: ReactNode;
-  if (reduceTransparency) {
+  if (reduceTransparency || opaque) {
     content = (
-      <View style={[clip, { backgroundColor: colors.glassFallback }]}>
+      <View style={[clip, { backgroundColor: opaque ? colors.surface : colors.glassFallback }]}>
         {overlays}
         {children}
       </View>

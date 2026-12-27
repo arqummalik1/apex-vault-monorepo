@@ -128,7 +128,7 @@ export function FilterPopUp<T extends string>({
         <View style={styles.overlay} accessibilityViewIsModal>
           <Pressable accessibilityLabel="Dismiss menu" onPress={close} style={StyleSheet.absoluteFill} />
           <View style={[styles.menuWrap, { top: menuTop, left: menuLeft, width: menuWidth, maxHeight: menuHeight }]}>
-            <LiquidGlassSurface radius={18} prominent style={styles.menuSurface}>
+            <LiquidGlassSurface radius={18} prominent opaque style={styles.menuSurface}>
               <ScrollView
                 bounces={false}
                 keyboardShouldPersistTaps="handled"
