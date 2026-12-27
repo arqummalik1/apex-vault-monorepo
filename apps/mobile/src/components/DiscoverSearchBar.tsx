@@ -8,7 +8,6 @@ import {
   StyleSheet,
   TextInput,
   View,
-  useWindowDimensions,
   type TextInputInstance,
 } from 'react-native';
 
@@ -25,9 +24,7 @@ export function DiscoverSearchBar({
   onChangeText: (value: string) => void;
 }) {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
   const inputRef = useRef<TextInputInstance>(null);
-  const fabClearance = width < 400 ? 64 : 0;
   const [focused, setFocused] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [scale] = useState(() => new Animated.Value(1));
@@ -62,7 +59,7 @@ export function DiscoverSearchBar({
   }
 
   return (
-    <Animated.View style={{ transform: [{ scale }], marginRight: fabClearance }}>
+    <Animated.View style={{ transform: [{ scale }] }}>
       <Pressable
         onPress={() => inputRef.current?.focus()}
         onPressIn={() => springTo(0.985, focused ? 1 : 0.45)}
