@@ -43,9 +43,19 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
   const shown = interacting ? preview : state.index;
 
   useEffect(() => {
-    void AccessibilityInfo.isReduceMotionEnabled?.().then((value) => setReduceMotion(Boolean(value)));
-    const subscription = AccessibilityInfo.addEventListener?.('reduceMotionChanged', setReduceMotion);
-    return () => subscription?.remove?.();
+    let cancelled = false;
+    let preferenceChanged = false;
+    void AccessibilityInfo.isReduceMotionEnabled?.().then((value) => {
+      if (!cancelled && !preferenceChanged) setReduceMotion(Boolean(value));
+    });
+    const subscription = AccessibilityInfo.addEventListener?.('reduceMotionChanged', (value) => {
+      preferenceChanged = true;
+      setReduceMotion(Boolean(value));
+    });
+    return () => {
+      cancelled = true;
+      subscription?.remove?.();
+    };
   }, []);
 
   useEffect(() => {
@@ -143,6 +153,9 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     setPreview(next);
     pointerCommitted.current = true;
     commit(next, false);
+    setTimeout(() => {
+      pointerCommitted.current = false;
+    }, 80);
   }
 
   function cancel() {
@@ -151,6 +164,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     stretch.setValue(0);
     setPreview(state.index);
     setInteracting(false);
+    pointerCommitted.current = false;
   }
 
   const pan = useMemo(

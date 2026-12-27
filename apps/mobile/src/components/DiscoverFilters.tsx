@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 
 import { FilterPopUp } from '@/components/FilterPopUp';
@@ -37,6 +38,7 @@ export function DiscoverFilters({
 }) {
   const { width } = useWindowDimensions();
   const pillMax = width >= 700 ? 240 : undefined;
+  const [openMenu, setOpenMenu] = useState<'category' | 'sort' | null>(null);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <View style={{ flex: 1, maxWidth: pillMax }}>
@@ -47,6 +49,8 @@ export function DiscoverFilters({
           displayLabel={categoryLabel(category)}
           accessibilityLabel={`Perk type, ${categoryLabel(category)}`}
           resetLabel="Reset category"
+          open={openMenu === 'category'}
+          onOpenChange={(open) => setOpenMenu((current) => (open ? 'category' : current === 'category' ? null : current))}
           onChange={onCategoryChange}
           onReset={() => onCategoryChange('All')}
         />
@@ -61,6 +65,8 @@ export function DiscoverFilters({
           accessibilityLabel={`Sort, ${sortLabel(sort)}`}
           align="right"
           resetLabel="Reset sort"
+          open={openMenu === 'sort'}
+          onOpenChange={(open) => setOpenMenu((current) => (open ? 'sort' : current === 'sort' ? null : current))}
           onChange={onSortChange}
           onReset={() => onSortChange('Highest Value')}
         />

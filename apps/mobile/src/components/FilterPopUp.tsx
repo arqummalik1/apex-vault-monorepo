@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import {
+  Keyboard,
   Modal,
   Platform,
   Pressable,
@@ -16,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LiquidGlassSurface } from '@/components/LiquidGlassSurface';
 import { hapticImpact } from '@/lib/haptics';
+import { useKeyboardHeight } from '@/lib/keyboard';
 import { useTheme } from '@/theme/ThemeContext';
 import { tabBarReserved, type } from '@/theme/tokens';
 
@@ -39,6 +41,8 @@ export function FilterPopUp<T extends string>({
   accessibilityLabel,
   align = 'left',
   resetLabel = 'Reset',
+  open: openProp,
+  onOpenChange,
   onChange,
   onReset,
 }: {
@@ -50,30 +54,59 @@ export function FilterPopUp<T extends string>({
   accessibilityLabel: string;
   align?: 'left' | 'right';
   resetLabel?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   onChange: (value: T) => void;
   onReset?: () => void;
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const bottomClearance = tabBarReserved(insets.bottom) + 8;
+  const bottomClearance = Math.max(tabBarReserved(insets.bottom) + 8, keyboardHeight + 8);
   const triggerRef = useRef<ViewInstance>(null);
-  const [open, setOpen] = useState(false);
+  const firstOptionRef = useRef<ViewInstance>(null);
+  const openRequest = useRef(0);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
+  const open = openProp ?? uncontrolledOpen;
   const active = value !== defaultValue;
   const showReset = Boolean(onReset) && active;
 
+  function setOpen(next: boolean) {
+    if (openProp === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  }
+
   function close() {
+    openRequest.current += 1;
     setOpen(false);
+    triggerRef.current?.focus?.();
+  }
+
+  function measureAnchor() {
+    triggerRef.current?.measureInWindow((x, y, width, height) => {
+      setAnchor({ x, y, width, height });
+    });
   }
 
   function openMenu() {
     void hapticImpact('light');
+    Keyboard.dismiss();
+    const request = ++openRequest.current;
     triggerRef.current?.measureInWindow((x, y, width, height) => {
+      if (request !== openRequest.current) return;
       setAnchor({ x, y, width, height });
       setOpen(true);
     });
   }
+
+  useEffect(() => {
+    if (!open) return;
+    measureAnchor();
+    const focusTimer = setTimeout(() => firstOptionRef.current?.focus?.(), 40);
+    return () => clearTimeout(focusTimer);
+  }, [open, windowWidth, windowHeight]);
 
   useEffect(() => {
     if (!open || Platform.OS !== 'web' || typeof window === 'undefined') return;
@@ -82,11 +115,14 @@ export function FilterPopUp<T extends string>({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
+    // close reads the latest trigger ref and open setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  const visibleHeight = Math.max(0, windowHeight - keyboardHeight);
   const menuWidth = Math.min(Math.max(anchor?.width ?? 180, 196), windowWidth - SCREEN_PAD * 2);
   const estimatedHeight = (options.length + (showReset ? 1 : 0)) * ROW_HEIGHT + 16;
-  const menuHeight = Math.min(estimatedHeight, windowHeight - SCREEN_PAD - bottomClearance);
+  const menuHeight = Math.min(estimatedHeight, visibleHeight - SCREEN_PAD - bottomClearance);
 
   let menuLeft = SCREEN_PAD;
   let menuTop = SCREEN_PAD;
@@ -96,7 +132,7 @@ export function FilterPopUp<T extends string>({
     const below = anchor.y + anchor.height + MENU_GAP;
     const above = anchor.y - MENU_GAP - menuHeight;
     menuTop =
-      below + menuHeight <= windowHeight - bottomClearance ? below : Math.max(SCREEN_PAD, above);
+      below + menuHeight <= visibleHeight - bottomClearance ? below : Math.max(SCREEN_PAD, above);
   }
 
   return (
@@ -127,8 +163,10 @@ export function FilterPopUp<T extends string>({
       <Modal visible={open} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
         <View style={styles.overlay} accessibilityViewIsModal>
           <Pressable accessibilityLabel="Dismiss menu" onPress={close} style={StyleSheet.absoluteFill} />
-          <View style={[styles.menuWrap, { top: menuTop, left: menuLeft, width: menuWidth, maxHeight: menuHeight }]}>
-            <LiquidGlassSurface radius={18} prominent opaque style={styles.menuSurface}>
+          <View
+            accessibilityRole="radiogroup"
+            style={[styles.menuWrap, { top: menuTop, left: menuLeft, width: menuWidth, maxHeight: menuHeight }]}>
+            <LiquidGlassSurface radius={18} prominent opaque>
               <ScrollView
                 bounces={false}
                 keyboardShouldPersistTaps="handled"
@@ -139,8 +177,9 @@ export function FilterPopUp<T extends string>({
                   return (
                     <Pressable
                       key={option.value}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
+                      ref={index === 0 ? firstOptionRef : undefined}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: selected, selected }}
                       accessibilityLabel={option.label}
                       onPress={() => {
                         void hapticImpact('light');
@@ -212,9 +251,6 @@ const styles = StyleSheet.create({
   },
   menuWrap: {
     position: 'absolute',
-  },
-  menuSurface: {
-    overflow: 'visible',
   },
   menuContent: {
     paddingVertical: 6,

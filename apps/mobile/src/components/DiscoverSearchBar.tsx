@@ -31,9 +31,19 @@ export function DiscoverSearchBar({
   const [glow] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
-    void AccessibilityInfo.isReduceMotionEnabled?.().then((enabled) => setReduceMotion(Boolean(enabled)));
-    const subscription = AccessibilityInfo.addEventListener?.('reduceMotionChanged', setReduceMotion);
-    return () => subscription?.remove?.();
+    let cancelled = false;
+    let preferenceChanged = false;
+    void AccessibilityInfo.isReduceMotionEnabled?.().then((enabled) => {
+      if (!cancelled && !preferenceChanged) setReduceMotion(Boolean(enabled));
+    });
+    const subscription = AccessibilityInfo.addEventListener?.('reduceMotionChanged', (enabled) => {
+      preferenceChanged = true;
+      setReduceMotion(Boolean(enabled));
+    });
+    return () => {
+      cancelled = true;
+      subscription?.remove?.();
+    };
   }, []);
 
   function springTo(nextScale: number, nextGlow: number) {
@@ -61,11 +71,10 @@ export function DiscoverSearchBar({
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
       <Pressable
+        accessible={false}
         onPress={() => inputRef.current?.focus()}
         onPressIn={() => springTo(0.985, focused ? 1 : 0.45)}
-        onPressOut={() => springTo(focused ? 1.012 : 1, focused ? 1 : 0)}
-        accessibilityRole="search"
-        accessibilityLabel="Search perks">
+        onPressOut={() => springTo(focused ? 1.012 : 1, focused ? 1 : 0)}>
         <LiquidGlassSurface
           radius={22}
           prominent
