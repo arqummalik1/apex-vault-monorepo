@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { DEMO_STORAGE_KEY, isSupabaseConfigured } from "@/lib/admin";
-import { createDemoSnapshot } from "@/lib/demo-data";
+import { createDemoSnapshot, createEmptySnapshot } from "@/lib/demo-data";
 import {
   liveDelete,
   liveInsert,
@@ -38,7 +38,7 @@ type AdminContextValue = {
   error: string | null;
   data: AdminSnapshot;
   refresh: () => Promise<void>;
-  savePerk: (perk: Perk) => Promise<void>;
+  savePerk: (perk: Perk, options?: { create?: boolean }) => Promise<void>;
   deletePerk: (id: string) => Promise<void>;
   saveProfile: (profile: Profile) => Promise<void>;
   saveFeedPost: (post: CommunityReferral) => Promise<void>;
@@ -71,7 +71,9 @@ function readDemo(): AdminSnapshot {
 export function AdminProvider({ children }: { children: React.ReactNode }) {
   const { push } = useToast();
   const mode: Mode = isSupabaseConfigured() ? "live" : "demo";
-  const [data, setData] = useState<AdminSnapshot>(createDemoSnapshot);
+  const [data, setData] = useState<AdminSnapshot>(() =>
+    isSupabaseConfigured() ? createEmptySnapshot() : createDemoSnapshot(),
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -133,12 +135,19 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       error,
       data,
       refresh,
-      savePerk: async (perk) => {
+      savePerk: async (perk, options) => {
         await run(async () => {
           const row = { ...perk, updated_at: new Date().toISOString() };
+          const creating = Boolean(options?.create) || !data.perks.some((item) => item.id === perk.id);
+          if (creating && data.perks.some((item) => item.id === perk.id)) {
+            throw new Error("A perk with this slug already exists. Edit the existing perk instead.");
+          }
           if (mode === "demo") {
             commitDemo((current) => {
               const exists = current.perks.some((item) => item.id === perk.id);
+              if (creating && exists) {
+                throw new Error("A perk with this slug already exists. Edit the existing perk instead.");
+              }
               return {
                 ...current,
                 perks: exists
@@ -146,8 +155,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
                   : [row, ...current.perks],
               };
             });
+          } else if (creating) {
+            await liveInsert("perks", row);
+            await refresh();
           } else {
-            await liveUpsert("perks", row, "id");
+            await liveUpdate("perks", { id: perk.id }, row);
             await refresh();
           }
         }, "Perk saved");

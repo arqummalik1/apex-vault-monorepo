@@ -1,27 +1,25 @@
 import * as Clipboard from 'expo-clipboard';
 import { Platform, Share } from 'react-native';
 
-const WEB_ORIGIN = 'https://apexvault.app';
+import { getWebOrigin } from '@/lib/webOrigin';
 
-export function feedPostShareLinks(postId: string): { native: string; web: string; query: string } {
+export function feedPostShareLinks(postId: string): { native: string; web: string | null; query: string | null } {
   const id = encodeURIComponent(postId);
-  const origin =
-    Platform.OS === 'web' && typeof window !== 'undefined' && window.location?.origin
-      ? window.location.origin
-      : WEB_ORIGIN;
+  const origin = getWebOrigin();
   return {
     native: `apexvault://feed/${id}`,
-    web: `${origin}/feed/${id}`,
-    query: `${origin}/feed?post=${id}`,
+    web: origin ? `${origin}/feed/${id}` : null,
+    query: origin ? `${origin}/feed?post=${id}` : null,
   };
 }
 
 export function feedPostShareMessage(postId: string, headline: string): { title: string; message: string; url: string } {
   const links = feedPostShareLinks(postId);
-  const url = Platform.OS === 'web' ? links.web : links.native;
+  const web = links.web ?? links.native;
+  const url = Platform.OS === 'web' ? web : links.native;
   return {
     title: 'Apex Vault Feed',
-    message: `${headline}\n${links.web}\n${links.native}`,
+    message: links.web ? `${headline}\n${links.web}\n${links.native}` : `${headline}\n${links.native}`,
     url,
   };
 }

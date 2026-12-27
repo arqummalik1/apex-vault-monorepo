@@ -127,17 +127,35 @@ export default function PerksPage() {
                   <td className="px-4 py-3">{perk.category}</td>
                   <td className="tabular px-4 py-3">{formatUsd(perk.value_usd)}</td>
                   <td className="px-4 py-3">
-                    <Switch checked={perk.verified} label="Verified" onChange={(value) => void savePerk({ ...perk, verified: value })} />
+                    <Switch
+                      checked={perk.verified}
+                      label={`Verified ${perk.title}`}
+                      onChange={(value) => void savePerk({ ...perk, verified: value }).catch(() => {})}
+                    />
                   </td>
                   <td className="px-4 py-3">
-                    <Switch checked={perk.is_active} label="Active" onChange={(value) => void savePerk({ ...perk, is_active: value })} />
+                    <Switch
+                      checked={perk.is_active}
+                      label={`Active ${perk.title}`}
+                      onChange={(value) => void savePerk({ ...perk, is_active: value }).catch(() => {})}
+                    />
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1">
-                      <button type="button" className="rounded-md p-2 hover:bg-[var(--hover)]" onClick={() => setEditing(perk)}>
+                      <button
+                        type="button"
+                        className="rounded-md p-2 hover:bg-[var(--hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        onClick={() => setEditing(perk)}
+                        aria-label={`Edit ${perk.title}`}
+                      >
                         <Pencil className="size-4" />
                       </button>
-                      <button type="button" className="rounded-md p-2 hover:bg-[var(--hover)]" onClick={() => setDeleting(perk)}>
+                      <button
+                        type="button"
+                        className="rounded-md p-2 hover:bg-[var(--hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        onClick={() => setDeleting(perk)}
+                        aria-label={`Delete ${perk.title}`}
+                      >
                         <Trash2 className="size-4" />
                       </button>
                     </div>
@@ -149,7 +167,12 @@ export default function PerksPage() {
         </div>
       )}
 
-      <PerkDrawer perk={editing} onClose={() => setEditing(null)} onSave={savePerk} />
+      <PerkDrawer
+        perk={editing}
+        existingIds={data.perks.map((item) => item.id)}
+        onClose={() => setEditing(null)}
+        onSave={savePerk}
+      />
 
       <Modal
         open={Boolean(deleting)}
@@ -180,23 +203,52 @@ export default function PerksPage() {
 
 function PerkDrawer({
   perk,
+  existingIds,
   onClose,
   onSave,
 }: {
   perk: Perk | null;
+  existingIds: string[];
   onClose: () => void;
-  onSave: (perk: Perk) => Promise<void>;
+  onSave: (perk: Perk, options?: { create?: boolean }) => Promise<void>;
 }) {
   const [draft, setDraft] = useState<Perk | null>(perk);
+  const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     setDraft(perk);
+    setErrors({});
   }, [perk]);
 
   const current = draft ?? perk;
   if (!perk || !current) return null;
 
   const preview = isSafeHttpUrl(current.official_url) ? faviconUrl(current.official_url) : null;
+  const creating = !perk.id;
+
+  async function save() {
+    if (!current) return;
+    const nextErrors: Record<string, string> = {};
+    if (!current.provider.trim()) nextErrors.provider = "Provider is required.";
+    if (!current.title.trim()) nextErrors.title = "Title is required.";
+    if (!isSafeHttpUrl(current.official_url)) nextErrors.official_url = "Enter a valid http(s) claim URL.";
+    if (!Number.isFinite(current.value_usd) || current.value_usd < 0) nextErrors.value_usd = "Credit value must be 0 or greater.";
+    const id = current.id || slugify(`${current.provider}-${current.title}`);
+    if (!id) nextErrors.title = "Provider and title must produce a slug.";
+    if (creating && existingIds.includes(id)) nextErrors.title = "A perk with this slug already exists.";
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+    setSaving(true);
+    try {
+      await onSave({ ...current, id, provider: current.provider.trim(), title: current.title.trim() }, { create: creating });
+      onClose();
+    } catch (err) {
+      setErrors({ form: err instanceof Error ? err.message : "Could not save perk." });
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <Drawer
@@ -208,13 +260,8 @@ function PerkDrawer({
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button
-            onClick={() => {
-              const id = current.id || slugify(`${current.provider}-${current.title}`);
-              void onSave({ ...current, id }).then(onClose);
-            }}
-          >
-            Save perk
+          <Button disabled={saving} onClick={() => void save()}>
+            {saving ? "Saving…" : "Save perk"}
           </Button>
         </div>
       }
@@ -227,19 +274,21 @@ function PerkDrawer({
             <p className="text-xs text-[var(--muted)]">Favicon is derived from the claim URL.</p>
           </div>
         </div>
-        <Field label="Provider">
+        {errors.form ? <p className="text-sm text-red-600">{errors.form}</p> : null}
+        <Field label="Provider" error={errors.provider}>
           <Input defaultValue={current.provider} onChange={(event) => setDraft({ ...current, provider: event.target.value })} />
         </Field>
-        <Field label="Title">
+        <Field label="Title" error={errors.title}>
           <Input defaultValue={current.title} onChange={(event) => setDraft({ ...current, title: event.target.value })} />
         </Field>
         <Field label="Summary">
           <Textarea defaultValue={current.summary} onChange={(event) => setDraft({ ...current, summary: event.target.value })} />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Credit value (USD)">
+          <Field label="Credit value (USD)" error={errors.value_usd}>
             <Input
               type="number"
+              min={0}
               defaultValue={current.value_usd}
               onChange={(event) => setDraft({ ...current, value_usd: Number(event.target.value) })}
             />
@@ -255,8 +304,20 @@ function PerkDrawer({
             ))}
           </Select>
         </Field>
-        <Field label="Claim URL">
+        <Field label="Claim URL" error={errors.official_url}>
           <Input defaultValue={current.official_url} onChange={(event) => setDraft({ ...current, official_url: event.target.value })} />
+        </Field>
+        <Field label="Invite code">
+          <Input
+            defaultValue={current.invite_code ?? ""}
+            onChange={(event) => setDraft({ ...current, invite_code: event.target.value.trim() ? event.target.value : null })}
+          />
+        </Field>
+        <Field label="Invite note">
+          <Textarea
+            defaultValue={current.invite_note ?? ""}
+            onChange={(event) => setDraft({ ...current, invite_note: event.target.value.trim() ? event.target.value : null })}
+          />
         </Field>
         <Field label="Eligibility (one per line)">
           <Textarea
@@ -278,16 +339,24 @@ function PerkDrawer({
         </Field>
         <div className="flex flex-wrap gap-4 pt-2">
           <label className="flex items-center gap-2 text-sm">
-            <Switch checked={current.verified} onChange={(value) => setDraft({ ...current, verified: value })} />
+            <Switch checked={current.verified} label="Verified" onChange={(value) => setDraft({ ...current, verified: value })} />
             Verified
           </label>
           <label className="flex items-center gap-2 text-sm">
-            <Switch checked={current.is_active} onChange={(value) => setDraft({ ...current, is_active: value })} />
+            <Switch checked={current.is_active} label="Active" onChange={(value) => setDraft({ ...current, is_active: value })} />
             Active
           </label>
           <label className="flex items-center gap-2 text-sm">
-            <Switch checked={current.featured} onChange={(value) => setDraft({ ...current, featured: value })} />
+            <Switch checked={current.featured} label="Featured" onChange={(value) => setDraft({ ...current, featured: value })} />
             Featured
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <Switch checked={current.is_free_tier} label="Free tier" onChange={(value) => setDraft({ ...current, is_free_tier: value })} />
+            Free tier
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <Switch checked={current.zero_equity} label="Zero equity" onChange={(value) => setDraft({ ...current, zero_equity: value })} />
+            Zero equity
           </label>
         </div>
         {current.verified ? <Badge tone="good">Visible to founders when active</Badge> : <Badge>Hidden from public catalog until verified</Badge>}

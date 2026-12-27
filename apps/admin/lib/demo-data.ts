@@ -928,6 +928,24 @@ export const DEMO_PUSH: PushToken[] = [
   { user_id: DEMO_PROFILES[6].id, token: "demo-ios-nina", platform: "ios", updated_at: "2026-12-24T13:40:00.000Z" },
 ];
 
+export function createEmptySnapshot(): AdminSnapshot {
+  return {
+    perks: [],
+    profiles: [],
+    user_perks: [],
+    perk_submissions: [],
+    ai_conversations: [],
+    scrape_sources: [],
+    scrape_runs: [],
+    community_referrals: [],
+    referral_votes: [],
+    user_referrals: [],
+    push_tokens: [],
+    referral_reports: [],
+    settings: structuredClone(DEMO_SETTINGS),
+  };
+}
+
 export function createDemoSnapshot(): AdminSnapshot {
   return {
     perks: structuredClone(DEMO_PERKS),

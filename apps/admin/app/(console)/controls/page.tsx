@@ -61,7 +61,7 @@ export default function ControlsPage() {
         <HealthCard label="Supabase" value={health?.supabase ?? "checking"} />
         <HealthCard label="Edge Functions" value={health?.edgeFunctions ?? "checking"} />
         <HealthCard label="Admin RLS" value={health?.adminRls ?? "checking"} />
-        <HealthCard label="Scrape secret" value={health?.scrapeSecret ? "configured" : "missing"} />
+        <HealthCard label="Scrape secret" value={health === null ? "checking" : health.scrapeSecret ? "configured" : "missing"} />
       </div>
 
       <div className="mt-6 grid gap-4 xl:grid-cols-2">
@@ -76,6 +76,9 @@ export default function ControlsPage() {
             ))}
           </div>
           <div className="mt-4 space-y-3">
+            {data.ai_conversations.length === 0 ? (
+              <EmptyState title="No conversations yet" body="Concierge queries appear here after founders ask a question." />
+            ) : null}
             {data.ai_conversations.slice(0, 6).map((row) => (
               <div key={row.id} className="border-t border-[var(--border)] pt-3 text-sm">
                 <p className="font-medium">{row.query}</p>
@@ -105,27 +108,43 @@ export default function ControlsPage() {
         <div className="mt-4 space-y-4">
           <label className="flex items-center justify-between gap-3 text-sm">
             Maintenance mode
-            <Switch checked={settings.maintenance_mode} onChange={(value) => setSettings({ ...settings, maintenance_mode: value })} />
+            <Switch
+              checked={settings.maintenance_mode}
+              label="Maintenance mode"
+              onChange={(value) => setSettings({ ...settings, maintenance_mode: value })}
+            />
           </label>
           <Field label="Maintenance notice">
             <Textarea value={settings.maintenance_notice} onChange={(event) => setSettings({ ...settings, maintenance_notice: event.target.value })} />
           </Field>
           <label className="flex items-center justify-between gap-3 text-sm">
             AI concierge enabled
-            <Switch checked={settings.concierge_enabled} onChange={(value) => setSettings({ ...settings, concierge_enabled: value })} />
+            <Switch
+              checked={settings.concierge_enabled}
+              label="AI concierge enabled"
+              onChange={(value) => setSettings({ ...settings, concierge_enabled: value })}
+            />
           </label>
           <label className="flex items-center justify-between gap-3 text-sm">
             Community feed enabled
-            <Switch checked={settings.community_feed_enabled} onChange={(value) => setSettings({ ...settings, community_feed_enabled: value })} />
+            <Switch
+              checked={settings.community_feed_enabled}
+              label="Community feed enabled"
+              onChange={(value) => setSettings({ ...settings, community_feed_enabled: value })}
+            />
           </label>
           <label className="flex items-center justify-between gap-3 text-sm">
             Daily scraper enabled
-            <Switch checked={settings.scrape_enabled} onChange={(value) => setSettings({ ...settings, scrape_enabled: value })} />
+            <Switch
+              checked={settings.scrape_enabled}
+              label="Daily scraper enabled"
+              onChange={(value) => setSettings({ ...settings, scrape_enabled: value })}
+            />
           </label>
           <Field label="Catalog sync status">
             <Input value={settings.catalog_sync_status} onChange={(event) => setSettings({ ...settings, catalog_sync_status: event.target.value })} />
           </Field>
-          <Button onClick={() => void saveSettings(settings)}>Save controls</Button>
+          <Button onClick={() => void saveSettings(settings).catch(() => {})}>Save controls</Button>
         </div>
       </section>
     </div>

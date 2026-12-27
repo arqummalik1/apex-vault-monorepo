@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Ionicons } from '@expo/vector-icons';
@@ -23,12 +23,13 @@ function makeStyles(colors: Palette) {
   return {
     scrim: {
       flex: 1,
-      backgroundColor: 'rgba(0,0,0,0.36)',
+      backgroundColor: colors.scrim,
       justifyContent: 'flex-end' as const,
     },
     sheet: {
       width: '100%' as const,
       maxWidth: 520,
+      maxHeight: '90%' as const,
       alignSelf: 'center' as const,
       backgroundColor: colors.surface,
       borderTopLeftRadius: 28,
@@ -153,8 +154,11 @@ export function EligibilitySheet() {
       transparent
       onShow={openReset}
       onRequestClose={eligibility.closeSheet}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={styles.scrim}>
+        <Pressable style={{ flex: 1 }} onPress={eligibility.closeSheet} accessibilityLabel="Dismiss" />
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>
           <View style={styles.grabber} />
           <View style={styles.header}>
             <Text style={styles.title}>Match my perks</Text>
@@ -263,8 +267,10 @@ export function EligibilitySheet() {
               <Text style={styles.link}>Not now</Text>
             </Pressable>
           </View>
+          </ScrollView>
         </View>
       </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

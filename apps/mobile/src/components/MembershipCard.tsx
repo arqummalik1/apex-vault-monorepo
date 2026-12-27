@@ -37,7 +37,7 @@ export function MembershipCard({
         <Svg pointerEvents="none" width="100%" height={188} viewBox="0 0 320 188" style={{ position: 'absolute' }}>
           <Path d="M-20 48 H340 M-20 96 H340 M-20 144 H340" stroke={membership.line} strokeWidth={1} />
           <Path d="M56 -10 V200 M128 -10 V200 M200 -10 V200 M272 -10 V200" stroke={membership.line} strokeWidth={1} />
-          <Path d="M-10 188 L188 -10 M48 198 L248 -10 M128 198 L328 -10" stroke="rgba(255,255,255,0.045)" strokeWidth={1} />
+          <Path d="M-10 188 L188 -10 M48 198 L248 -10 M128 198 L328 -10" stroke={membership.grid} strokeWidth={1} />
         </Svg>
         <View style={{ padding: 20, gap: 8 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

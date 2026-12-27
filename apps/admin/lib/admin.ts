@@ -32,5 +32,4 @@ export function isDemoModeAllowed(): boolean {
   return !isSupabaseConfigured();
 }
 
-export const ADMIN_REJECT_MESSAGE =
-  "Access denied. This console only accepts admin@audentix.com.";
+export const ADMIN_REJECT_MESSAGE = "Access denied. This console is restricted to authorized administrators.";

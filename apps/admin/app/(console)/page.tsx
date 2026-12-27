@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { Gift, Radar, ClipboardCheck } from "lucide-react";
+import { useState } from "react";
 import { useAdmin } from "@/components/admin-provider";
 import { Badge, Button, EmptyState, PageHeader } from "@/components/ui";
 import { formatDateTime, formatNumber, formatUsd, percent } from "@/lib/format";
 
 export default function OverviewPage() {
   const { data, loading, error, runScraper } = useAdmin();
+  const [running, setRunning] = useState(false);
 
   if (loading) return <p className="text-sm text-[var(--muted)]">Loading overview…</p>;
   if (error) return <EmptyState title="Could not load overview" body={error} />;
@@ -83,9 +85,18 @@ export default function OverviewPage() {
                 Add Perk
               </Button>
             </Link>
-            <Button variant="secondary" onClick={() => void runScraper()}>
+            <Button
+              variant="secondary"
+              disabled={running}
+              onClick={() => {
+                setRunning(true);
+                void runScraper()
+                  .catch(() => {})
+                  .finally(() => setRunning(false));
+              }}
+            >
               <Radar className="size-4" />
-              Run Scraper
+              {running ? "Running…" : "Run Scraper"}
             </Button>
             <Link href="/feed">
               <Button variant="secondary">
@@ -141,6 +152,9 @@ export default function OverviewPage() {
         <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
           <h2 className="text-sm font-semibold">Recent scraper runs</h2>
           <div className="mt-4 space-y-3">
+            {data.scrape_runs.length === 0 ? (
+              <EmptyState title="No scraper runs" body="Trigger a scrape to see the latest status here." />
+            ) : null}
             {data.scrape_runs.slice(0, 4).map((run) => (
               <div key={run.id} className="flex items-start justify-between gap-3 text-sm">
                 <div>
@@ -157,6 +171,9 @@ export default function OverviewPage() {
       <section className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
         <h2 className="text-sm font-semibold">Recent activity</h2>
         <div className="mt-3 divide-y divide-[var(--border)]">
+          {activity.length === 0 ? (
+            <EmptyState title="No recent activity" body="Scrape runs, submissions, and reports will show up here." />
+          ) : null}
           {activity.map((item) => (
             <div key={item.id} className="flex items-center justify-between gap-3 py-3 text-sm">
               <div>

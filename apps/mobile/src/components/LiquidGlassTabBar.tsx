@@ -31,6 +31,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
   const [interacting, setInteracting] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const dragged = useRef(false);
+  const pointerCommitted = useRef(false);
   const startX = useRef(0);
   const widthRef = useRef(0);
   const previewRef = useRef(state.index);
@@ -73,7 +74,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     if (!route) return;
     const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
     if (index !== state.index && !event.defaultPrevented) navigateToTab(route.key);
-    void hapticImpact('light');
+    if (index !== state.index) void hapticImpact('light');
   }
 
   function indexForX(x: number) {
@@ -84,6 +85,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
 
   function begin(x: number) {
     dragged.current = false;
+    pointerCommitted.current = false;
     startX.current = x;
     setInteracting(true);
     const next = indexForX(x);
@@ -133,6 +135,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     }).start();
     setPreview(next);
     setInteracting(false);
+    pointerCommitted.current = true;
     commit(next);
   }
 
@@ -212,9 +215,13 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
                     accessibilityState={{ selected: state.index === index }}
                     accessibilityLabel={label}
                     onPress={() => {
-                      if (dragged.current) return;
+                      if (pointerCommitted.current) {
+                        pointerCommitted.current = false;
+                        return;
+                      }
                       commit(index);
                     }}
+                    onAccessibilityTap={() => commit(index)}
                     style={styles.item}>
                     <Ionicons
                       name={selected ? icons.active : icons.idle}

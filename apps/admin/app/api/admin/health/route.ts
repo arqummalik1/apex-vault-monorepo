@@ -36,6 +36,7 @@ export async function GET() {
     const response = await fetch(`${getSupabaseUrl()}/functions/v1/daily-perks-scraper`, {
       method: "OPTIONS",
       headers: { apikey: getSupabaseAnonKey() },
+      signal: AbortSignal.timeout(30000),
     });
     edgeStatus = response.ok || response.status === 405 || response.status === 401 ? "reachable" : `http ${response.status}`;
   } catch {

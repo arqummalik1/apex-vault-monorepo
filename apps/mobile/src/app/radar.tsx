@@ -74,7 +74,7 @@ function makeStyles(colors: Palette) {
     },
     modalScrim: {
       flex: 1,
-      backgroundColor: 'rgba(0,0,0,0.36)',
+      backgroundColor: colors.scrim,
       justifyContent: 'flex-end' as const,
     },
     modal: {
@@ -231,6 +231,7 @@ export default function RadarScreen() {
 
       <Modal visible={open} animationType="fade" transparent onRequestClose={() => setOpen(false)}>
         <View style={styles.modalScrim}>
+          <Pressable style={{ flex: 1 }} onPress={() => setOpen(false)} accessibilityLabel="Dismiss" />
           <View style={[styles.modal, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
             <View style={styles.grabber} />
             <View style={styles.modalHeader}>

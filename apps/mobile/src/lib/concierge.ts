@@ -8,9 +8,10 @@ export type ConciergeResult = {
   reply: string;
   perkIds: string[];
   totalSavingsUsd: number;
-  engine: 'groq-edge' | 'local' | 'openai-edge' | 'anthropic-edge' | 'openrouter-edge';
+  engine: 'groq-edge' | 'local' | 'openai-edge' | 'anthropic-edge' | 'openrouter-edge' | 'fallback-edge';
   draftAnswers?: string;
   navigation?: string[];
+  offline?: boolean;
 };
 
 function scorePerk(perk: Perk, query: string): number {
@@ -99,6 +100,7 @@ export function localConcierge(query: string, perks: Perk[] = PERKS, profile?: E
     engine: 'local',
     draftAnswers,
     navigation,
+    offline: true,
   };
 }
 
@@ -155,14 +157,21 @@ export async function askConcierge(
   profile?: EligibilityProfile,
   perkId?: string,
 ): Promise<ConciergeResult> {
+  let attemptedEdge = false;
   try {
-    const edge = await callEdge(query, profile, perkId);
-    if (edge) return edge;
+    const supabase = getSupabase();
+    const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+    if (session?.access_token) {
+      attemptedEdge = true;
+      const edge = await callEdge(query, profile, perkId);
+      if (edge) return edge;
+    }
   } catch {
-    // Local engine keeps the chat usable offline and in demo mode.
+    attemptedEdge = true;
   }
 
-  return localConcierge(query, perks, profile, perkId);
+  const local = localConcierge(query, perks, profile, perkId);
+  return { ...local, offline: attemptedEdge };
 }
 
 export function welcomeMessage(): ChatMessage {

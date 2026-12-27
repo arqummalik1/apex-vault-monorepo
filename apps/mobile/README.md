@@ -42,6 +42,7 @@ Copy `.env.example` to `.env` when you are ready to leave demo mode.
 | --- | --- | --- |
 | `EXPO_PUBLIC_SUPABASE_URL` | Expo client | Supabase project URL |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Expo client | Public anon key |
+| `EXPO_PUBLIC_WEB_ORIGIN` | Expo client | Public web origin for invite and native Feed share links |
 | `GROQ_API_KEY` | Supabase Edge Function secret | Server-side Groq calls |
 | `GROQ_MODEL` | Edge Function secret | Defaults to `llama-3.3-70b-versatile`, then `openai/gpt-oss-120b` |
 | `AI_PROVIDER` | Edge Function secret | `groq` default. Also `openai`, `anthropic`, or `openrouter` |
@@ -88,7 +89,7 @@ Apex Vault stays guest-first. Discover, Concierge, Radar, and Invites browsing w
 6. Google on native uses Supabase OAuth with `expo-web-browser` and the deep link `apexvault://auth/callback`. Web uses the same provider with a `/auth/callback` redirect.
 7. If Supabase is unset, Continue with Apple / Google creates a local demo founder session so the sheet can be tested on web.
 
-Invite links use `https://apexvault.app/i/<code>` and the in-app route `/i/<code>`. An invite qualifies after the invited founder signs in and saves at least one perk. Good / Bad votes update contributor Vault Karma; 5 karma unlocks the Trusted Contributor badge.
+Invite links use `EXPO_PUBLIC_WEB_ORIGIN/i/<code>` when that origin is set, otherwise the app shares the invite code only. The in-app route remains `/i/<code>`. An invite qualifies after the invited founder signs in and saves at least one perk. Good / Bad votes update contributor Vault Karma; 5 karma unlocks the Trusted Contributor badge.
 
 `SCRAPE_CRON_SECRET` must be set before `daily-perks-scraper` will run. The function rejects every request when that secret is missing.
 

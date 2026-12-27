@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View, type ScrollViewInstance } from 'react-native';
 
 import { FeedEmptyArt } from '@/components/illustrations';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { ReferralCard } from '@/components/ReferralCard';
 import { ReportReferralModal } from '@/components/ReportReferralModal';
 import { Screen } from '@/components/Screen';
@@ -12,7 +13,7 @@ import { ShareReferralModal } from '@/components/ShareReferralModal';
 import { useAuth } from '@/context/AuthContext';
 import { useMember } from '@/context/MemberContext';
 import { useReferrals } from '@/context/ReferralsContext';
-import { hapticError, hapticSuccess } from '@/lib/haptics';
+import { hapticSuccess } from '@/lib/haptics';
 import { useTheme } from '@/theme/ThemeContext';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import type { Palette } from '@/theme/palettes';
@@ -106,16 +107,12 @@ export default function FeedScreen() {
         ? +new Date(b.createdAt) - +new Date(a.createdAt)
         : b.upvoteCount - b.downvoteCount - (a.upvoteCount - a.downvoteCount),
     );
-    if (highlightedId) {
-      const match = list.find((post) => post.id === highlightedId) ?? referrals.posts.find((post) => post.id === highlightedId);
-      if (match) list = [match, ...list.filter((post) => post.id !== highlightedId)];
-    }
     return list;
-  }, [blocked, filter, hiddenIds, highlightedId, referrals.posts, sortNew]);
+  }, [blocked, filter, hiddenIds, referrals.posts, sortNew]);
 
   useEffect(() => {
     if (!highlightedId) return;
-    const fade = setTimeout(() => setFadedId(highlightedId), 2400);
+    const fade = setTimeout(() => setFadedId(highlightedId), 1600);
     const timer = setTimeout(() => {
       const y = offsets.current[highlightedId];
       if (typeof y === 'number') scrollRef.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
@@ -168,6 +165,9 @@ export default function FeedScreen() {
         <Text style={[type.caption, { color: colors.secondaryLabel }]}>{sortNew ? 'New' : 'Top'}</Text>
       </Pressable>
 
+      {!referrals.feedEnabled ? (
+        <Text style={styles.notice}>The community feed is currently disabled.</Text>
+      ) : null}
       {missing ? <Text style={styles.notice}>This post is no longer available</Text> : null}
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 
@@ -176,14 +176,40 @@ export default function FeedScreen() {
         onLayout={(event) => {
           listY.current = event.nativeEvent.layout.y;
         }}>
-        {visible.length === 0 ? (
+        {referrals.loading ? (
+          [0, 1, 2].map((index) => (
+            <View key={index} style={{ height: 148, borderRadius: 20, backgroundColor: colors.surface }} />
+          ))
+        ) : null}
+        {referrals.error ? (
+          <View style={{ gap: 8 }}>
+            <Text style={[type.callout, { color: colors.danger }]}>Couldn’t load the feed. {referrals.error}</Text>
+            <Pressable
+              onPress={() => {
+                void referrals.refresh();
+              }}
+              style={{ minHeight: 44, justifyContent: 'center' }}>
+              <Text style={[type.callout, { color: colors.accentText }]}>Retry</Text>
+            </Pressable>
+          </View>
+        ) : null}
+        {referrals.feedEnabled && !referrals.loading && visible.length === 0 ? (
           <View style={styles.empty}>
             <FeedEmptyArt />
             <Text style={[type.sectionTitle, { color: colors.label }]}>No posts yet</Text>
             <Text style={[type.body, { color: colors.secondaryLabel }]}>Share a code or link for other founders.</Text>
+            <PrimaryButton
+              label="Share a code"
+              onPress={() => {
+                void auth.requireSignIn('Sign in to post in the Feed.').then((ok) => {
+                  if (ok) setOpen(true);
+                });
+              }}
+            />
           </View>
         ) : null}
-        {visible.map((post) => (
+        {referrals.feedEnabled && !referrals.loading
+          ? visible.map((post) => (
           <View
             key={post.id}
             onLayout={(event) => {
@@ -194,22 +220,20 @@ export default function FeedScreen() {
               vote={referrals.votes[post.id]}
               trusted={member.isTrustedAuthor(post.authorLabel)}
               highlighted={highlightOn && highlightedId === post.id}
-              onVote={(next) => {
-                void auth.requireSignIn('Sign in to vote Good or Bad on community posts.').then((ok) => {
-                  if (!ok) {
-                    void hapticError();
-                    return;
-                  }
-                  const previous = referrals.votes[post.id];
-                  const removing = previous === next;
-                  void referrals.vote(post.id, next);
-                  void member.applyContributorVote(post.authorLabel, previous, removing ? undefined : next);
-                });
+              onVote={async (next) => {
+                const ok = await auth.requireSignIn('Sign in to vote Good or Bad on community posts.');
+                if (!ok) return false;
+                const previous = referrals.votes[post.id];
+                const removing = previous === next;
+                await referrals.vote(post.id, next);
+                await member.applyContributorVote(post.authorLabel, previous, removing ? undefined : next);
+                return true;
               }}
               onReport={() => setReporting(post)}
             />
           </View>
-        ))}
+          ))
+          : null}
       </View>
 
       <ShareReferralModal

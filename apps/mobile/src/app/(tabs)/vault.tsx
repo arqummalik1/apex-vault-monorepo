@@ -131,8 +131,6 @@ export default function VaultScreen() {
 
       <MembershipCard valueUsd={totals.claimed} programs={programs} />
 
-      <VaultSync />
-
       {vault.entries.length === 0 ? (
         <View style={styles.empty}>
           <VaultEmptyArt />
@@ -143,6 +141,8 @@ export default function VaultScreen() {
           <PrimaryButton label="Browse Discover" onPress={() => router.push('/')} />
         </View>
       ) : null}
+
+      <VaultSync />
 
       {visible.map((entry) => {
         const perk = getPerk(entry.perkId);

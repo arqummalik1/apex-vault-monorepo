@@ -10,7 +10,7 @@ import { chrome, tabBarReserved } from '@/theme/tokens';
 export function FloatingAiButton({ onPress }: { onPress: () => void }) {
   const insets = useSafeAreaInsets();
   const hidden = useTabBarHidden();
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const bottom = tabBarReserved(insets.bottom) + chrome.fabGap;
 
   if (hidden) return null;
@@ -29,7 +29,7 @@ export function FloatingAiButton({ onPress }: { onPress: () => void }) {
           {
             backgroundColor: colors.primary,
             shadowColor: colors.shadow,
-            borderColor: scheme === 'dark' ? 'rgba(16, 22, 26, 0.12)' : 'rgba(255, 255, 255, 0.18)',
+            borderColor: colors.hairlineOnPrimary,
           },
           pressed && styles.pressed,
         ]}>

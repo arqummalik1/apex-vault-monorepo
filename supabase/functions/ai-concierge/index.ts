@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
+import { loadAppControls, loadRuntimeSettings, serviceClient } from '../_shared/settings.ts';
 import { completeConciergeJson, missingProviderSecret } from './provider.ts';
 
 const cors = {
@@ -76,12 +77,22 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'query must be between 3 and 2000 characters' }, { status: 400, headers: cors });
     }
 
-    const missing = missingProviderSecret();
+    const supabase = serviceKey ? serviceClient() : createClient(supabaseUrl, serviceKey);
+    const [runtimeSettings, controls] = await Promise.all([loadRuntimeSettings(supabase), loadAppControls(supabase)]);
+    if (controls.maintenance_mode) {
+      return Response.json(
+        { error: controls.maintenance_notice || 'Apex Vault is undergoing scheduled maintenance.' },
+        { status: 503, headers: cors },
+      );
+    }
+    if (!controls.concierge_enabled) {
+      return Response.json({ error: 'AI concierge is disabled.' }, { status: 503, headers: cors });
+    }
+
+    const missing = await missingProviderSecret(runtimeSettings);
     if (missing) {
       return Response.json({ error: missing }, { status: 500, headers: cors });
     }
-
-    const supabase = createClient(supabaseUrl, serviceKey);
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const { count, error: countError } = await supabase
       .from('ai_conversations')
@@ -93,7 +104,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'rate limit exceeded' }, { status: 429, headers: cors });
     }
 
-    const { data, error } = await supabase.from('perks').select('*').eq('verified', true);
+    const { data, error } = await supabase.from('perks').select('*').eq('verified', true).eq('is_active', true);
     if (error) throw error;
     const perks = (data ?? []) as PerkRow[];
     const catalog = perks
@@ -113,6 +124,7 @@ Deno.serve(async (req) => {
         'If the founder does not qualify, say so plainly and recommend alternatives they can use today.',
         'Mark draft application answers as a Pro / Founders Circle highlight.',
       ].join('\n\n'),
+      runtimeSettings,
     );
 
     if (!completed?.result.reply) {

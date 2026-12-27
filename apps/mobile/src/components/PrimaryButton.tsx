@@ -21,7 +21,7 @@ function makeStyles(colors: Palette, scheme: 'light' | 'dark') {
     ghost: {
       backgroundColor: colors.surfaceRaised,
       borderWidth: 1,
-      borderColor: scheme === 'dark' ? 'rgba(255, 255, 255, 0.16)' : colors.separator,
+      borderColor: scheme === 'dark' ? colors.glassRim : colors.separator,
     },
     pressed: {
       opacity: 0.84,

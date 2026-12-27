@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Text } from 'react-native';
 
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
 import { useMember } from '@/context/MemberContext';
 import { useTheme } from '@/theme/ThemeContext';
@@ -17,19 +18,31 @@ export default function InviteCaptureScreen() {
   const { colors } = useTheme();
   const ready = member.ready;
   const captureInvite = member.captureInvite;
+  const captured = useRef(false);
+  const [status, setStatus] = useState<'pending' | 'saved' | 'invalid'>('pending');
 
   useEffect(() => {
-    if (!ready) return;
-    if (typeof code === 'string') void captureInvite(code);
-    router.replace('/');
+    if (!ready || captured.current) return;
+    captured.current = true;
+    void (async () => {
+      const saved = typeof code === 'string' ? await captureInvite(code) : false;
+      setStatus(saved ? 'saved' : 'invalid');
+    })();
   }, [captureInvite, code, ready]);
 
   return (
     <Screen tabbed={false}>
-      <Text style={[type.detailTitle, { color: colors.label }]}>Invite saved</Text>
-      <Text style={[type.callout, { color: colors.secondaryLabel }]}>
-        Sign in and save a perk to qualify this Apex Vault invite
+      <Text style={[type.detailTitle, { color: colors.label }]}>
+        {status === 'pending' ? 'Checking invite' : status === 'invalid' ? 'Invite code not recognized' : 'Invite saved'}
       </Text>
+      <Text style={[type.callout, { color: colors.secondaryLabel }]}>
+        {status === 'invalid'
+          ? 'This invite is invalid or belongs to this device. Ask for a current Apex Vault code.'
+          : status === 'saved'
+            ? 'Sign in and save a perk to qualify this Apex Vault invite'
+            : 'Saving this invite on this device'}
+      </Text>
+      {status !== 'pending' ? <PrimaryButton label="Back to Discover" onPress={() => router.replace('/')} /> : null}
     </Screen>
   );
 }

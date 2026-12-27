@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { ApexMark } from '@/components/illustrations';
-import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/theme/ThemeContext';
 import { type } from '@/theme/tokens';
 
@@ -14,8 +13,7 @@ export function ScreenHeader({
   eyebrow?: string;
   title: string;
 }) {
-  const { colors, scheme } = useTheme();
-  const auth = useAuth();
+  const { colors } = useTheme();
 
   return (
     <View style={{ gap: 16 }}>
@@ -26,12 +24,8 @@ export function ScreenHeader({
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={auth.signedIn ? 'Open settings' : 'Sign in or open settings'}
-          onPress={() =>
-            auth.signedIn
-              ? router.push('/settings')
-              : void auth.requireSignIn('Sign in to sync My Vault and claim referral milestones.')
-          }
+          accessibilityLabel="Open settings"
+          onPress={() => router.push('/settings')}
           hitSlop={4}
           style={{
             width: 44,
@@ -46,7 +40,7 @@ export function ScreenHeader({
               borderRadius: 18,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: scheme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.70)',
+              backgroundColor: colors.headerChip,
             }}>
             <Ionicons name="person-outline" size={18} color={colors.label} />
           </View>
