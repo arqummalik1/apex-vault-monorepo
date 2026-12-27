@@ -74,7 +74,7 @@ function makeStyles(colors: Palette) {
     },
     modalScrim: {
       flex: 1,
-      backgroundColor: 'rgba(0,0,0,0.36)',
+      backgroundColor: colors.scrim,
       justifyContent: 'flex-end' as const,
     },
     modal: {
@@ -230,8 +230,8 @@ export default function RadarScreen() {
       </View>
 
       <Modal visible={open} animationType="fade" transparent onRequestClose={() => setOpen(false)}>
-        <View style={styles.modalScrim}>
-          <View style={[styles.modal, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
+        <Pressable style={styles.modalScrim} onPress={() => setOpen(false)}>
+          <Pressable style={[styles.modal, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]} onPress={() => {}}>
             <View style={styles.grabber} />
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Submit a perk</Text>
@@ -249,8 +249,8 @@ export default function RadarScreen() {
             <Pressable onPress={() => setOpen(false)} style={styles.cancelBtn}>
               <Text style={styles.cancel}>Cancel</Text>
             </Pressable>
-          </View>
-        </View>
+          </Pressable>
+        </Pressable>
       </Modal>
     </Screen>
   );

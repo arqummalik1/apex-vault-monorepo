@@ -25,7 +25,7 @@ function makeStyles(colors: Palette) {
   return {
     scrim: {
       flex: 1,
-      backgroundColor: 'rgba(0,0,0,0.36)',
+      backgroundColor: colors.scrim,
       justifyContent: 'flex-end' as const,
     },
     modal: {
@@ -137,8 +137,8 @@ export function ShareReferralModal({
 
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
-      <View style={styles.scrim}>
-        <View style={styles.modal}>
+      <Pressable style={styles.scrim} onPress={onClose}>
+        <Pressable style={styles.modal} onPress={() => {}}>
           <ScrollView
             contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}
             keyboardShouldPersistTaps="handled">
@@ -204,8 +204,8 @@ export function ShareReferralModal({
               <Text style={styles.cancel}>Cancel</Text>
             </Pressable>
           </ScrollView>
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 }

@@ -1,3 +1,9 @@
+import {
+  chatCompletionsUrl,
+  loadRuntimeSettings,
+  type RuntimeSettings,
+} from '../_shared/settings.ts';
+
 export type AiProviderName = 'groq' | 'openai' | 'anthropic' | 'openrouter';
 
 export type AiJsonResult = {
@@ -13,25 +19,33 @@ type ChatMessage = { role: 'system' | 'user'; content: string };
 const SYSTEM_PROMPT =
   'You are Apex Vault Concierge. Use only the supplied catalog and founder profile. Never invent promo codes or claim a founder qualifies when a published rule is unmet. If they do not qualify, say so and recommend alternatives they can use today. Return JSON: reply, perkIds, totalSavingsUsd, draftAnswers, navigation.';
 
-function providerName(): AiProviderName {
-  const value = (Deno.env.get('AI_PROVIDER') ?? 'groq').toLowerCase();
+function providerName(settings: RuntimeSettings): AiProviderName {
+  const value = (settings.AI_PROVIDER || 'groq').toLowerCase();
   if (value === 'openai' || value === 'anthropic' || value === 'openrouter') return value;
   return 'groq';
 }
 
-function apiKey(provider: AiProviderName): string | null {
-  if (provider === 'openai') return Deno.env.get('OPENAI_API_KEY') ?? Deno.env.get('AI_API_KEY') ?? null;
-  if (provider === 'anthropic') return Deno.env.get('ANTHROPIC_API_KEY') ?? Deno.env.get('AI_API_KEY') ?? null;
-  if (provider === 'openrouter') return Deno.env.get('OPENROUTER_API_KEY') ?? Deno.env.get('AI_API_KEY') ?? null;
-  return Deno.env.get('GROQ_API_KEY') ?? Deno.env.get('AI_API_KEY') ?? null;
+function apiKey(settings: RuntimeSettings, provider: AiProviderName): string | null {
+  if (settings.AI_API_KEY) return settings.AI_API_KEY;
+  if (provider === 'openai') return settings.OPENAI_API_KEY || null;
+  if (provider === 'anthropic') return settings.ANTHROPIC_API_KEY || null;
+  if (provider === 'openrouter') return settings.OPENROUTER_API_KEY || null;
+  return settings.GROQ_API_KEY || null;
 }
 
-function models(provider: AiProviderName): string[] {
-  const configured = Deno.env.get('AI_MODEL') ?? Deno.env.get('GROQ_MODEL');
-  if (provider === 'openai') return [configured ?? 'gpt-4o-mini'];
-  if (provider === 'anthropic') return [configured ?? 'claude-3-5-haiku-latest'];
-  if (provider === 'openrouter') return [configured ?? 'openai/gpt-4o-mini'];
-  return [configured ?? 'llama-3.3-70b-versatile', 'openai/gpt-oss-120b'];
+function models(settings: RuntimeSettings, provider: AiProviderName): string[] {
+  const configured = settings.AI_MODEL || settings.GROQ_MODEL;
+  if (provider === 'openai') return [configured || 'gpt-4o-mini'];
+  if (provider === 'anthropic') return [configured || 'claude-3-5-haiku-latest'];
+  if (provider === 'openrouter') return [configured || 'openai/gpt-4o-mini'];
+  return [configured || 'llama-3.3-70b-versatile', 'openai/gpt-oss-120b'];
+}
+
+function primaryUrl(settings: RuntimeSettings, provider: AiProviderName): string {
+  if (settings.AI_BASE_URL) return chatCompletionsUrl(settings.AI_BASE_URL);
+  if (provider === 'openrouter') return 'https://openrouter.ai/api/v1/chat/completions';
+  if (provider === 'openai') return 'https://api.openai.com/v1/chat/completions';
+  return 'https://api.groq.com/openai/v1/chat/completions';
 }
 
 async function openAiCompatible(
@@ -90,39 +104,57 @@ async function anthropicChat(key: string, model: string, messages: ChatMessage[]
   return JSON.parse(content.slice(jsonStart, jsonEnd + 1)) as AiJsonResult;
 }
 
-export async function completeConciergeJson(userContent: string): Promise<{ result: AiJsonResult; engine: string } | null> {
-  const provider = providerName();
-  const key = apiKey(provider);
-  if (!key) return null;
+async function completeWithEndpoint(
+  provider: AiProviderName,
+  url: string,
+  key: string,
+  modelList: string[],
+  messages: ChatMessage[],
+): Promise<AiJsonResult | null> {
+  for (const model of modelList) {
+    const result =
+      provider === 'anthropic'
+        ? await anthropicChat(key, model, messages)
+        : await openAiCompatible(url, key, model, messages);
+    if (result?.reply) return result;
+  }
+  return null;
+}
 
+export async function completeConciergeJson(
+  userContent: string,
+  settings?: RuntimeSettings,
+): Promise<{ result: AiJsonResult; engine: string } | null> {
+  const runtime = settings ?? (await loadRuntimeSettings());
+  const provider = providerName(runtime);
+  const key = apiKey(runtime, provider);
   const messages: ChatMessage[] = [
     { role: 'system', content: SYSTEM_PROMPT },
     { role: 'user', content: userContent },
   ];
 
-  for (const model of models(provider)) {
-    const result =
-      provider === 'anthropic'
-        ? await anthropicChat(key, model, messages)
-        : await openAiCompatible(
-            provider === 'groq'
-              ? 'https://api.groq.com/openai/v1/chat/completions'
-              : provider === 'openrouter'
-                ? 'https://openrouter.ai/api/v1/chat/completions'
-                : 'https://api.openai.com/v1/chat/completions',
-            key,
-            model,
-            messages,
-          );
-    if (result?.reply) {
-      return { result, engine: `${provider}-edge` };
-    }
+  if (key) {
+    const primary = await completeWithEndpoint(provider, primaryUrl(runtime, provider), key, models(runtime, provider), messages);
+    if (primary?.reply) return { result: primary, engine: `${provider}-edge` };
+  }
+
+  if (runtime.AI_FALLBACK_BASE_URL && runtime.AI_FALLBACK_API_KEY && runtime.AI_FALLBACK_MODEL) {
+    const fallback = await openAiCompatible(
+      chatCompletionsUrl(runtime.AI_FALLBACK_BASE_URL),
+      runtime.AI_FALLBACK_API_KEY,
+      runtime.AI_FALLBACK_MODEL,
+      messages,
+    );
+    if (fallback?.reply) return { result: fallback, engine: 'fallback-edge' };
   }
 
   return null;
 }
 
-export function missingProviderSecret(): string | null {
-  const provider = providerName();
-  return apiKey(provider) ? null : `${provider} API key is not set`;
+export async function missingProviderSecret(settings?: RuntimeSettings): Promise<string | null> {
+  const runtime = settings ?? (await loadRuntimeSettings());
+  const provider = providerName(runtime);
+  if (apiKey(runtime, provider)) return null;
+  if (runtime.AI_FALLBACK_API_KEY) return null;
+  return `${provider} API key is not set`;
 }

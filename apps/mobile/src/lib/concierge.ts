@@ -8,9 +8,10 @@ export type ConciergeResult = {
   reply: string;
   perkIds: string[];
   totalSavingsUsd: number;
-  engine: 'groq-edge' | 'local' | 'openai-edge' | 'anthropic-edge' | 'openrouter-edge';
+  engine: 'groq-edge' | 'local' | 'openai-edge' | 'anthropic-edge' | 'openrouter-edge' | 'fallback-edge';
   draftAnswers?: string;
   navigation?: string[];
+  offline?: boolean;
 };
 
 function scorePerk(perk: Perk, query: string): number {
@@ -99,6 +100,7 @@ export function localConcierge(query: string, perks: Perk[] = PERKS, profile?: E
     engine: 'local',
     draftAnswers,
     navigation,
+    offline: true,
   };
 }
 
@@ -162,7 +164,8 @@ export async function askConcierge(
     // Local engine keeps the chat usable offline and in demo mode.
   }
 
-  return localConcierge(query, perks, profile, perkId);
+  const local = localConcierge(query, perks, profile, perkId);
+  return { ...local, offline: isSupabaseConfigured };
 }
 
 export function welcomeMessage(): ChatMessage {

@@ -73,7 +73,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     if (!route) return;
     const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
     if (index !== state.index && !event.defaultPrevented) navigateToTab(route.key);
-    void hapticImpact('light');
+    if (index !== state.index) void hapticImpact('light');
   }
 
   function indexForX(x: number) {
@@ -212,9 +212,9 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
                     accessibilityState={{ selected: state.index === index }}
                     accessibilityLabel={label}
                     onPress={() => {
-                      if (dragged.current) return;
-                      commit(index);
+                      // Pan gesture owns taps so a single press cannot commit twice.
                     }}
+                    onAccessibilityTap={() => commit(index)}
                     style={styles.item}>
                     <Ionicons
                       name={selected ? icons.active : icons.idle}

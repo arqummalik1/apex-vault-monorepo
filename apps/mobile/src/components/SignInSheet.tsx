@@ -13,7 +13,7 @@ function makeStyles(colors: Palette) {
   return {
     scrim: {
       flex: 1,
-      backgroundColor: 'rgba(0,0,0,0.36)',
+      backgroundColor: colors.scrim,
       justifyContent: 'flex-end' as const,
     },
     sheet: {
@@ -100,8 +100,8 @@ export function SignInSheet({
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onGuest}>
-      <View style={styles.scrim}>
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
+      <Pressable style={styles.scrim} onPress={onGuest}>
+        <Pressable style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]} onPress={() => {}}>
           <View style={styles.grabber} />
           <View style={styles.header}>
             <Text style={styles.title}>Sign in</Text>
@@ -123,8 +123,8 @@ export function SignInSheet({
           <Pressable onPress={onGuest} style={styles.guestBtn}>
             <Text style={styles.guest}>Continue as guest</Text>
           </Pressable>
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 }

@@ -1,6 +1,57 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useEffect, useId, useRef } from "react";
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function useDialogChrome(open: boolean, onClose: () => void) {
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const panel = panelRef.current;
+    const focusables = panel ? Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)) : [];
+    (focusables[0] ?? panel)?.focus();
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab" || !panel) return;
+      const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (item) => !item.hasAttribute("disabled") && item.tabIndex !== -1,
+      );
+      if (items.length === 0) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      previousFocus.current?.focus();
+    };
+  }, [open, onClose]);
+
+  return panelRef;
+}
 
 export function Button({
   children,
@@ -9,6 +60,7 @@ export function Button({
   variant = "primary",
   disabled,
   className = "",
+  ...rest
 }: {
   children: React.ReactNode;
   onClick?: () => void;
@@ -16,9 +68,9 @@ export function Button({
   variant?: "primary" | "secondary" | "ghost" | "danger";
   disabled?: boolean;
   className?: string;
-}) {
+} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "type" | "onClick" | "disabled" | "className" | "children">) {
   const styles = {
-    primary: "bg-[var(--fg)] text-[var(--bg)] hover:opacity-90",
+    primary: "bg-[var(--accent)] text-[var(--accent-fg)] hover:opacity-90",
     secondary: "border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] hover:bg-[var(--hover)]",
     ghost: "text-[var(--fg)] hover:bg-[var(--hover)]",
     danger: "bg-red-600 text-white hover:bg-red-700",
@@ -29,7 +81,8 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition disabled:opacity-50 ${styles} ${className}`}
+      className={`inline-flex h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] disabled:opacity-50 ${styles} ${className}`}
+      {...rest}
     >
       {children}
     </button>
@@ -40,7 +93,7 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`h-9 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--fg)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--fg)] ${props.className ?? ""}`}
+      className={`h-9 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--fg)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${props.className ?? ""}`}
     />
   );
 }
@@ -49,7 +102,7 @@ export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
   return (
     <textarea
       {...props}
-      className={`min-h-24 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--fg)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--fg)] ${props.className ?? ""}`}
+      className={`min-h-24 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--fg)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${props.className ?? ""}`}
     />
   );
 }
@@ -58,7 +111,7 @@ export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select
       {...props}
-      className={`h-9 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--fg)] outline-none focus:border-[var(--fg)] ${props.className ?? ""}`}
+      className={`h-9 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--fg)] outline-none focus:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${props.className ?? ""}`}
     />
   );
 }
@@ -100,7 +153,7 @@ export function Switch({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative h-5 w-9 rounded-full transition ${checked ? "bg-[var(--fg)]" : "bg-[var(--border)]"}`}
+      className={`relative h-5 w-9 rounded-full transition focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${checked ? "bg-[var(--accent)]" : "bg-[var(--border)]"}`}
     >
       <span
         className={`absolute top-0.5 size-4 rounded-full bg-[var(--bg)] transition ${checked ? "left-4" : "left-0.5"}`}
@@ -122,14 +175,30 @@ export function Drawer({
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
+  const titleId = useId();
+  const panelRef = useDialogChrome(open, onClose);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <button type="button" className="absolute inset-0 bg-black/30" onClick={onClose} aria-label="Close drawer" />
-      <aside className="relative flex h-full w-full max-w-xl flex-col border-l border-[var(--border)] bg-[var(--surface)]">
+      <aside
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative flex h-full w-full max-w-xl flex-col border-l border-[var(--border)] bg-[var(--surface)] outline-none"
+      >
         <header className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
-          <h2 className="text-base font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded-md p-1 hover:bg-[var(--hover)]" aria-label="Close">
+          <h2 id={titleId} className="text-base font-semibold">
+            {title}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md p-1 hover:bg-[var(--hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            aria-label="Close"
+          >
             <X className="size-4" />
           </button>
         </header>
@@ -153,12 +222,23 @@ export function Modal({
   onClose: () => void;
   footer?: React.ReactNode;
 }) {
+  const titleId = useId();
+  const panelRef = useDialogChrome(open, onClose);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button type="button" className="absolute inset-0 bg-black/30" onClick={onClose} aria-label="Close modal" />
-      <div className="relative w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-        <h2 className="text-base font-semibold">{title}</h2>
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 outline-none"
+      >
+        <h2 id={titleId} className="text-base font-semibold">
+          {title}
+        </h2>
         <div className="mt-3 text-sm text-[var(--muted)]">{children}</div>
         {footer ? <div className="mt-5 flex justify-end gap-2">{footer}</div> : null}
       </div>
@@ -166,11 +246,20 @@ export function Modal({
   );
 }
 
-export function Field({ label, children }: { label: string; children: React.ReactNode }) {
+export function Field({
+  label,
+  error,
+  children,
+}: {
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
   return (
     <label className="block space-y-1.5">
       <span className="text-xs font-medium text-[var(--muted)]">{label}</span>
       {children}
+      {error ? <span className="block text-xs text-red-600">{error}</span> : null}
     </label>
   );
 }

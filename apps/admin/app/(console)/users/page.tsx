@@ -80,8 +80,17 @@ export default function UsersPage() {
                   {users.map((profile) => (
                     <tr
                       key={profile.id}
-                      className="cursor-pointer border-b border-[var(--border)] last:border-0 hover:bg-[var(--hover)]"
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`Open ${profile.display_name || "user"} details`}
+                      className="cursor-pointer border-b border-[var(--border)] last:border-0 hover:bg-[var(--hover)] focus-visible:bg-[var(--hover)]"
                       onClick={() => setSelected(profile)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setSelected(profile);
+                        }
+                      }}
                     >
                       <td className="px-4 py-3">
                         <p className="font-medium">{profile.display_name || "Unnamed founder"}</p>
@@ -103,6 +112,9 @@ export default function UsersPage() {
           )}
         </>
       ) : (
+        data.user_referrals.length === 0 ? (
+          <EmptyState title="No referrals yet" body="Invite claims appear here after a founder qualifies a referral." />
+        ) : (
         <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
           <table className="min-w-full text-left text-sm">
             <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
@@ -129,6 +141,7 @@ export default function UsersPage() {
             </tbody>
           </table>
         </div>
+        )
       )}
 
       <UserDrawer profile={selected} onClose={() => setSelected(null)} onSave={saveProfile} />
@@ -181,7 +194,9 @@ function UserDrawer({
                 vault_karma: karma,
                 company_name: company,
                 pitch,
-              }).then(onClose)
+              })
+                .then(onClose)
+                .catch(() => {})
             }
           >
             Save admin changes
@@ -258,7 +273,7 @@ function UserDrawer({
           <ul className="mt-2 space-y-1 text-sm">
             {tokens.length === 0 ? <li className="text-[var(--muted)]">No devices registered.</li> : null}
             {tokens.map((row) => (
-              <li key={row.token}>
+              <li key={row.token} className="break-all font-mono text-xs">
                 {row.platform} · {row.token}
               </li>
             ))}

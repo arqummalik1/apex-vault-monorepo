@@ -24,7 +24,7 @@ export async function requireAdmin(): Promise<
   }
   const email = typeof data.claims.email === "string" ? data.claims.email : "";
   if (!isAdminEmail(email)) {
-    return { ok: false, status: 403, error: "Only admin@audentix.com can use this console." };
+    return { ok: false, status: 403, error: "Access denied. This console is restricted to authorized administrators." };
   }
   return { ok: true, email, demo: false };
 }

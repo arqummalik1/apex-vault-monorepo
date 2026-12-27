@@ -14,6 +14,7 @@ import { PERKS } from '@/data/perks';
 import { evaluatePerk } from '@/lib/eligibility';
 import { formatUsdFull } from '@/lib/format';
 import { hapticImpact, hapticSuccess } from '@/lib/haptics';
+import { goBackOrHome } from '@/lib/navigation';
 import { useTheme } from '@/theme/ThemeContext';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import type { Palette } from '@/theme/palettes';
@@ -109,7 +110,7 @@ export default function PerkDetailScreen() {
   return (
     <Screen tabbed={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Pressable onPress={() => router.back()} style={styles.back} accessibilityLabel="Back">
+        <Pressable onPress={goBackOrHome} style={styles.back} accessibilityLabel="Back">
           <Ionicons name="chevron-back" size={22} color={colors.label} />
         </Pressable>
         <Pressable

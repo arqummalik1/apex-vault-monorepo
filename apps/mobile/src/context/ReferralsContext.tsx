@@ -25,6 +25,9 @@ type ReferralsState = {
   reports: ReferralReport[];
   blockedAuthors: string[];
   source: 'local' | 'supabase';
+  loading: boolean;
+  error: string | null;
+  refresh: () => Promise<void>;
   share: (draft: ReferralDraft) => Promise<string | null>;
   vote: (referralId: string, next: VoteValue) => Promise<void>;
   report: (referralId: string, reason: ReportReason) => Promise<void>;
@@ -40,11 +43,35 @@ export function ReferralsProvider({ children }: { children: ReactNode }) {
   const [reports, setReports] = useState<ReferralReport[]>([]);
   const [blockedAuthors, setBlockedAuthors] = useState<string[]>([]);
   const [source, setSource] = useState<'local' | 'supabase'>('local');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const hydrateModeration = useCallback(async () => {
     setReports(await loadLocalReports());
     setBlockedAuthors(await loadBlockedAuthors());
   }, []);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const remote = await loadRemoteReferrals();
+    if (remote) {
+      setPosts(remote.posts);
+      setVotes(remote.votes);
+      setSource('supabase');
+      setError(remote.error);
+      await hydrateModeration();
+      setLoading(false);
+      return;
+    }
+    const local = await loadLocalReferrals();
+    setPosts(local.posts);
+    setVotes(local.votes);
+    setSource('local');
+    setError(null);
+    await hydrateModeration();
+    setLoading(false);
+  }, [hydrateModeration]);
 
   useEffect(() => {
     let cancelled = false;
@@ -55,7 +82,9 @@ export function ReferralsProvider({ children }: { children: ReactNode }) {
         setPosts(remote.posts);
         setVotes(remote.votes);
         setSource('supabase');
+        setError(remote.error);
         await hydrateModeration();
+        if (!cancelled) setLoading(false);
         return;
       }
       const local = await loadLocalReferrals();
@@ -63,7 +92,9 @@ export function ReferralsProvider({ children }: { children: ReactNode }) {
       setPosts(local.posts);
       setVotes(local.votes);
       setSource('local');
+      setError(null);
       await hydrateModeration();
+      if (!cancelled) setLoading(false);
     })();
     return () => {
       cancelled = true;
@@ -83,6 +114,9 @@ export function ReferralsProvider({ children }: { children: ReactNode }) {
       reports,
       blockedAuthors,
       source,
+      loading,
+      error,
+      refresh,
       share: async (draft) => {
         const error = validateDraft(draft);
         if (error) return error;
@@ -127,7 +161,7 @@ export function ReferralsProvider({ children }: { children: ReactNode }) {
         setSource('local');
       },
     }),
-    [blockedAuthors, persistLocal, posts, reports, source, votes],
+    [blockedAuthors, error, loading, persistLocal, posts, refresh, reports, source, votes],
   );
 
   return <ReferralsContext.Provider value={value}>{children}</ReferralsContext.Provider>;

@@ -12,6 +12,7 @@ import { useMember } from '@/context/MemberContext';
 import { useReferrals } from '@/context/ReferralsContext';
 import { SUPPORT_EMAIL } from '@/data/legal';
 import { deleteAccountAndLocalData } from '@/lib/account';
+import { goBackOrHome } from '@/lib/navigation';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useTheme } from '@/theme/ThemeContext';
 import { useThemedStyles } from '@/theme/useThemedStyles';
@@ -131,7 +132,7 @@ export default function SettingsScreen() {
 
   return (
     <Screen tabbed={false}>
-      <Pressable onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Back">
+      <Pressable onPress={goBackOrHome} style={styles.backBtn} accessibilityLabel="Back">
         <Ionicons name="chevron-back" size={22} color={colors.label} />
       </Pressable>
       <Text style={styles.title}>Settings</Text>

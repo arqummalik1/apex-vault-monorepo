@@ -14,7 +14,7 @@ function makeStyles(colors: Palette) {
   return {
     scrim: {
       flex: 1,
-      backgroundColor: 'rgba(0,0,0,0.36)',
+      backgroundColor: colors.scrim,
       justifyContent: 'flex-end' as const,
     },
     modal: {
@@ -122,8 +122,8 @@ export function ReportReferralModal({
 
   return (
     <Modal visible animationType="fade" transparent onRequestClose={onClose}>
-      <View style={styles.scrim}>
-        <View style={[styles.modal, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
+      <Pressable style={styles.scrim} onPress={onClose}>
+        <Pressable style={[styles.modal, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]} onPress={() => {}}>
           <View style={styles.grabber} />
           <View style={styles.header}>
             <Text style={styles.title}>Report post</Text>
@@ -165,8 +165,8 @@ export function ReportReferralModal({
           <Pressable onPress={onClose} style={styles.cancelBtn}>
             <Text style={styles.cancel}>Cancel</Text>
           </Pressable>
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 }

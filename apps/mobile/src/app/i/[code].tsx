@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
 import { Screen } from '@/components/Screen';
@@ -17,18 +17,26 @@ export default function InviteCaptureScreen() {
   const { colors } = useTheme();
   const ready = member.ready;
   const captureInvite = member.captureInvite;
+  const [status, setStatus] = useState<'pending' | 'saved' | 'invalid'>('pending');
 
   useEffect(() => {
     if (!ready) return;
-    if (typeof code === 'string') void captureInvite(code);
-    router.replace('/');
+    void (async () => {
+      const saved = typeof code === 'string' ? await captureInvite(code) : false;
+      setStatus(saved ? 'saved' : 'invalid');
+      router.replace('/');
+    })();
   }, [captureInvite, code, ready]);
 
   return (
     <Screen tabbed={false}>
-      <Text style={[type.detailTitle, { color: colors.label }]}>Invite saved</Text>
+      <Text style={[type.detailTitle, { color: colors.label }]}>
+        {status === 'invalid' ? 'Invite code not recognized' : 'Invite saved'}
+      </Text>
       <Text style={[type.callout, { color: colors.secondaryLabel }]}>
-        Sign in and save a perk to qualify this Apex Vault invite
+        {status === 'invalid'
+          ? 'This invite is invalid or belongs to this device. Ask for a current Apex Vault code.'
+          : 'Sign in and save a perk to qualify this Apex Vault invite'}
       </Text>
     </Screen>
   );

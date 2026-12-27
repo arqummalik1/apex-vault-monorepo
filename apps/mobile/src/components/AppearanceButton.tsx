@@ -29,7 +29,7 @@ export function AppearanceButton() {
         </LiquidGlassSurface>
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.scrim} onPress={() => setOpen(false)}>
+        <Pressable style={[styles.scrim, { backgroundColor: colors.scrim }]} onPress={() => setOpen(false)}>
           <View style={[styles.menu, { backgroundColor: colors.surface, borderColor: colors.separator }]}>
             <Text style={[styles.menuTitle, { color: colors.secondaryLabel }]}>Appearance</Text>
             {OPTIONS.map((option) => {
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   },
   scrim: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.28)',
+    backgroundColor: 'transparent',
     justifyContent: 'flex-start',
     alignItems: 'flex-end',
     paddingTop: 64,

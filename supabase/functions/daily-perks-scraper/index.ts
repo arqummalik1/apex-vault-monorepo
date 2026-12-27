@@ -1,5 +1,12 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
+import {
+  chatCompletionsUrl,
+  loadAppControls,
+  loadRuntimeSettings,
+  type RuntimeSettings,
+} from '../_shared/settings.ts';
+
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -22,8 +29,6 @@ type ParsedPerk = {
   tags: string[];
 };
 
-const PRIMARY_MODEL = Deno.env.get('GROQ_MODEL') ?? 'llama-3.3-70b-versatile';
-const FALLBACK_MODEL = 'openai/gpt-oss-120b';
 const MAX_SOURCES = 40;
 
 function stripHtml(html: string): string {
@@ -45,8 +50,51 @@ function isAllowedSourceUrl(url: string): boolean {
   }
 }
 
-async function groqParse(model: string, apiKey: string, source: Source, text: string): Promise<ParsedPerk[]> {
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+function primaryModel(settings: RuntimeSettings): string {
+  return settings.AI_MODEL || settings.GROQ_MODEL || 'llama-3.3-70b-versatile';
+}
+
+function fallbackModel(settings: RuntimeSettings): string {
+  return settings.AI_FALLBACK_MODEL || 'openai/gpt-oss-120b';
+}
+
+async function parseWithProvider(
+  settings: RuntimeSettings,
+  source: Source,
+  text: string,
+): Promise<ParsedPerk[]> {
+  const attempts: { url: string; key: string; model: string }[] = [];
+  const primaryKey = settings.AI_API_KEY || settings.GROQ_API_KEY;
+  const primaryBase = settings.AI_BASE_URL || 'https://api.groq.com/openai/v1';
+  if (primaryKey) {
+    attempts.push({ url: chatCompletionsUrl(primaryBase), key: primaryKey, model: primaryModel(settings) });
+    if (!settings.AI_FALLBACK_MODEL) {
+      attempts.push({ url: chatCompletionsUrl(primaryBase), key: primaryKey, model: fallbackModel(settings) });
+    }
+  }
+  if (settings.AI_FALLBACK_BASE_URL && settings.AI_FALLBACK_API_KEY && settings.AI_FALLBACK_MODEL) {
+    attempts.push({
+      url: chatCompletionsUrl(settings.AI_FALLBACK_BASE_URL),
+      key: settings.AI_FALLBACK_API_KEY,
+      model: settings.AI_FALLBACK_MODEL,
+    });
+  }
+
+  for (const attempt of attempts) {
+    const parsed = await openAiCompatibleParse(attempt.url, attempt.key, attempt.model, source, text);
+    if (parsed.length > 0) return parsed;
+  }
+  return [];
+}
+
+async function openAiCompatibleParse(
+  url: string,
+  apiKey: string,
+  model: string,
+  source: Source,
+  text: string,
+): Promise<ParsedPerk[]> {
+  const response = await fetch(url, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -83,20 +131,32 @@ Deno.serve(async (req) => {
     return Response.json({ error: 'method not allowed' }, { status: 405, headers: cors });
   }
 
-  const cronSecret = Deno.env.get('SCRAPE_CRON_SECRET')?.trim() ?? '';
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+  );
+  const [settings, controls] = await Promise.all([loadRuntimeSettings(supabase), loadAppControls(supabase)]);
+
+  const cronSecret = settings.SCRAPE_CRON_SECRET.trim();
   const auth = req.headers.get('Authorization') ?? '';
   if (cronSecret.length < 16 || auth !== `Bearer ${cronSecret}`) {
     return Response.json({ error: 'unauthorized' }, { status: 401, headers: cors });
   }
 
-  const supabase = createClient(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-  );
+  if (controls.maintenance_mode) {
+    return Response.json(
+      { error: controls.maintenance_notice || 'Apex Vault is undergoing scheduled maintenance.' },
+      { status: 503, headers: cors },
+    );
+  }
+  if (!controls.scrape_enabled) {
+    return Response.json({ error: 'Daily scraper is disabled.' }, { status: 503, headers: cors });
+  }
 
+  const model = primaryModel(settings);
   const { data: run, error: runError } = await supabase
     .from('scrape_runs')
-    .insert({ status: 'running', model: PRIMARY_MODEL })
+    .insert({ status: 'running', model })
     .select('*')
     .single();
   if (runError) {
@@ -104,8 +164,9 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const apiKey = Deno.env.get('GROQ_API_KEY');
-    if (!apiKey) throw new Error('GROQ_API_KEY is not set');
+    if (!(settings.AI_API_KEY || settings.GROQ_API_KEY || settings.AI_FALLBACK_API_KEY)) {
+      throw new Error('AI API key is not set');
+    }
 
     const { data: sources, error } = await supabase.from('scrape_sources').select('*').eq('active', true).limit(MAX_SOURCES);
     if (error) throw error;
@@ -124,8 +185,7 @@ Deno.serve(async (req) => {
         const page = await fetch(source.url, { headers: { 'User-Agent': 'ApexVaultBot/1.0' } });
         const html = await page.text();
         const text = stripHtml(html);
-        let parsed = await groqParse(PRIMARY_MODEL, apiKey, source, text);
-        if (parsed.length === 0) parsed = await groqParse(FALLBACK_MODEL, apiKey, source, text);
+        const parsed = await parseWithProvider(settings, source, text);
 
         for (const perk of parsed.slice(0, 8)) {
           if (!perk.id || !perk.officialUrl?.startsWith('https://')) continue;
@@ -173,7 +233,7 @@ Deno.serve(async (req) => {
         sources_checked: sourcesChecked,
         new_perks: newPerks,
         verified_perks: verifiedPerks,
-        notes: failures.join(' | ') || 'Daily Groq scrape completed',
+        notes: failures.join(' | ') || 'Daily scrape completed',
       })
       .eq('id', run.id);
 

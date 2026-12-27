@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 
 import { MilestoneLadder } from '@/components/charts';
 import { PrimaryButton } from '@/components/PrimaryButton';
@@ -9,6 +9,7 @@ import { InviteArt } from '@/components/illustrations';
 import { useAuth } from '@/context/AuthContext';
 import { MILESTONES, useMember } from '@/context/MemberContext';
 import { hapticError, hapticSuccess } from '@/lib/haptics';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { inviteLink } from '@/lib/member';
 import { shareOrCopy } from '@/lib/share';
 import { useThemedStyles } from '@/theme/useThemedStyles';
@@ -59,12 +60,16 @@ export function ReferralHub() {
   const styles = useThemedStyles(makeStyles);
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState('');
+  const { width } = useWindowDimensions();
   const link = inviteLink(member.profile.inviteCode);
-  const shareMessage = `Join Apex Vault with ${member.profile.inviteCode}\n${link}`;
+  const shareMessage = link
+    ? `Join Apex Vault with ${member.profile.inviteCode}\n${link}`
+    : `Join Apex Vault with invite code ${member.profile.inviteCode}`;
+  const showDemoInvite = typeof __DEV__ !== 'undefined' && __DEV__ && !isSupabaseConfigured;
 
   async function copyInvite() {
     try {
-      await Clipboard.setStringAsync(`${member.profile.inviteCode} ${link}`);
+      await Clipboard.setStringAsync(link ? `${member.profile.inviteCode} ${link}` : member.profile.inviteCode);
       setCopied(true);
       void hapticSuccess();
       setTimeout(() => setCopied(false), 1800);
@@ -75,7 +80,7 @@ export function ReferralHub() {
 
   async function shareInvite() {
     try {
-      await shareOrCopy({ title: 'Apex Vault invite', message: shareMessage, url: link });
+      await shareOrCopy({ title: 'Apex Vault invite', message: shareMessage, url: link ?? undefined });
       void hapticSuccess();
     } catch {
       void hapticError();
@@ -105,19 +110,29 @@ export function ReferralHub() {
       <View style={styles.pass}>
         <Text style={styles.caption}>Your invite code</Text>
         <View style={styles.row}>
-          <Text style={styles.code}>{member.ready ? member.profile.inviteCode : 'APEX-······'}</Text>
+          <Text
+            style={[styles.code, width < 360 ? { letterSpacing: 0.6, fontSize: 22 } : null]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}>
+            {member.ready ? member.profile.inviteCode : 'APEX-······'}
+          </Text>
           <Pressable accessibilityLabel="Copy invite code" onPress={() => void copyInvite()} style={styles.iconBtn}>
             <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={18} color={styles.code.color} />
           </Pressable>
         </View>
-        <View style={styles.row}>
-          <Text style={styles.link} numberOfLines={1}>
-            {member.ready ? link : 'https://apexvault.app/i/…'}
-          </Text>
-          <Pressable accessibilityLabel="Copy invite link" onPress={() => void copyInvite()} style={styles.iconBtn}>
-            <Ionicons name="copy-outline" size={18} color={styles.code.color} />
-          </Pressable>
-        </View>
+        {link ? (
+          <View style={styles.row}>
+            <Text style={styles.link} numberOfLines={1}>
+              {member.ready ? link : 'Invite link'}
+            </Text>
+            <Pressable accessibilityLabel="Copy invite link" onPress={() => void copyInvite()} style={styles.iconBtn}>
+              <Ionicons name="copy-outline" size={18} color={styles.code.color} />
+            </Pressable>
+          </View>
+        ) : (
+          <Text style={styles.copy}>Share the invite code. A public web link appears after EXPO_PUBLIC_WEB_ORIGIN is set.</Text>
+        )}
         <PrimaryButton label="Share invite" onPress={() => void shareInvite()} />
       </View>
 
@@ -140,11 +155,13 @@ export function ReferralHub() {
         />
       </View>
 
-      <PrimaryButton
-        label="Record a qualified invite (demo)"
-        tone="ghost"
-        onPress={() => void member.recordDemoInvite()}
-      />
+      {showDemoInvite ? (
+        <PrimaryButton
+          label="Record a qualified invite (demo)"
+          tone="ghost"
+          onPress={() => void member.recordDemoInvite()}
+        />
+      ) : null}
       {status ? <Text style={styles.copy}>{status}</Text> : null}
     </View>
   );

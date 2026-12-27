@@ -23,6 +23,7 @@ import { askConcierge, welcomeMessage } from '@/lib/concierge';
 import { evaluatePerk, profileIsComplete } from '@/lib/eligibility';
 import { formatUsdFull, uid } from '@/lib/format';
 import { hapticError, hapticImpact, hapticSuccess } from '@/lib/haptics';
+import { goBackOrHome } from '@/lib/navigation';
 import { useKeyboardHeight } from '@/lib/keyboard';
 import { useTheme } from '@/theme/ThemeContext';
 import { useThemedStyles } from '@/theme/useThemedStyles';
@@ -234,6 +235,7 @@ export default function ConciergeScreen() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([welcomeMessage()]);
+  const [lastFailed, setLastFailed] = useState<{ query: string; perkId?: string } | null>(null);
   const threadRef = useRef<ScrollViewInstance>(null);
 
   const perkMap = useMemo(() => Object.fromEntries(perks.map((perk) => [perk.id, perk])), [perks]);
@@ -267,16 +269,26 @@ export default function ConciergeScreen() {
         {
           id: uid('msg'),
           role: 'assistant',
-          content: result.reply,
+          content: result.offline ? `${result.reply}\n\nOffline answer` : result.reply,
           perkIds: result.perkIds,
           totalSavingsUsd: result.totalSavingsUsd,
           draftAnswers: result.draftAnswers,
           proHighlight: Boolean(result.draftAnswers),
         },
       ]);
+      setLastFailed(null);
       void hapticSuccess();
     } catch {
       void hapticError();
+      setLastFailed({ query, perkId });
+      setMessages((current) => [
+        ...current,
+        {
+          id: uid('msg'),
+          role: 'assistant',
+          content: 'Concierge could not answer just now. Retry the same question.',
+        },
+      ]);
     } finally {
       setBusy(false);
     }
@@ -290,7 +302,7 @@ export default function ConciergeScreen() {
     <View style={[styles.root, { paddingTop: Math.max(insets.top, 12) }]}>
       <LinearGradient colors={[colors.bgSkyTop, colors.bgSky, colors.background]} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 220 }} />
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.backBtn} accessibilityLabel="Back">
+        <Pressable onPress={goBackOrHome} style={styles.backBtn} accessibilityLabel="Back">
           <Ionicons name="chevron-back" size={22} color={colors.label} />
         </Pressable>
         <Text style={styles.title}>Concierge</Text>
@@ -343,7 +355,11 @@ export default function ConciergeScreen() {
                     <RecommendationCard
                       key={id}
                       perk={perk}
-                      matchProgress={match ? (match.qualifiesToday ? 1 : 0.45) : undefined}
+                      matchProgress={
+                        match && match.checks.length > 0
+                          ? match.checks.filter((item) => item.ok).length / match.checks.length
+                          : undefined
+                      }
                     />
                   );
                 })}
@@ -353,6 +369,13 @@ export default function ConciergeScreen() {
           )
         )}
         {busy ? <ActivityIndicator color={colors.accent} /> : null}
+        {lastFailed && !busy ? (
+          <Pressable
+            onPress={() => void send(lastFailed.query, lastFailed.perkId)}
+            style={{ minHeight: 44, justifyContent: 'center' }}>
+            <Text style={[type.callout, { color: colors.accentText }]}>Retry</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
 
       <View pointerEvents="box-none" style={[styles.composerDock, { bottom: composerBottom }]}>

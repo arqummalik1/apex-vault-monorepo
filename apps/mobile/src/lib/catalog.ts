@@ -61,19 +61,27 @@ function mapRow(row: PerkRow): Perk {
   };
 }
 
-export async function loadCatalog(): Promise<{ perks: Perk[]; source: 'local' | 'supabase' }> {
+export async function loadCatalog(): Promise<{ perks: Perk[]; source: 'local' | 'supabase'; error: string | null }> {
   const supabase = getSupabase();
   if (!supabase || !isSupabaseConfigured) {
-    return { perks: PERKS, source: 'local' };
+    return { perks: PERKS, source: 'local', error: null };
   }
 
-  const { data, error } = await supabase.from('perks').select('*').eq('verified', true).order('value_usd', {
-    ascending: false,
-  });
+  const { data, error } = await supabase
+    .from('perks')
+    .select('*')
+    .eq('verified', true)
+    .eq('is_active', true)
+    .order('value_usd', {
+      ascending: false,
+    });
 
-  if (error || !data || data.length === 0) {
-    return { perks: PERKS, source: 'local' };
+  if (error) {
+    return { perks: PERKS, source: 'local', error: error.message || "Couldn't load perks" };
+  }
+  if (!data || data.length === 0) {
+    return { perks: PERKS, source: 'local', error: null };
   }
 
-  return { perks: (data as PerkRow[]).map(mapRow), source: 'supabase' };
+  return { perks: (data as PerkRow[]).map(mapRow), source: 'supabase', error: null };
 }

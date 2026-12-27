@@ -2,9 +2,8 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { KeyRound, Link2, Shield } from "lucide-react";
+import { KeyRound, Link2, Moon, Shield, Sun } from "lucide-react";
 import {
-  ADMIN_EMAIL,
   ADMIN_REJECT_MESSAGE,
   DEMO_COOKIE,
   isAdminEmail,
@@ -14,19 +13,26 @@ import {
 } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/client";
 import { Button, Field, Input } from "@/components/ui";
+import { useTheme } from "@/components/theme";
 import { Suspense } from "react";
+
+type LoginMessage = { tone: "error" | "success"; text: string };
 
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
+  const { theme, toggle } = useTheme();
   const demoAllowed = isDemoModeAllowed();
   const configured = isSupabaseConfigured();
-  const [email, setEmail] = useState(ADMIN_EMAIL);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(
-    params.get("error") === "allowlist" ? ADMIN_REJECT_MESSAGE : null,
-  );
+  const [message, setMessage] = useState<LoginMessage | null>(() => {
+    const error = params.get("error");
+    if (error === "allowlist") return { tone: "error", text: ADMIN_REJECT_MESSAGE };
+    if (error === "callback") return { tone: "error", text: "Sign-in could not be completed. Request a new magic link and try again." };
+    return null;
+  });
 
   const helper = useMemo(() => {
     if (!configured) return "Supabase keys are not set. Use Demo Preview to inspect every CRUD flow.";
@@ -35,7 +41,7 @@ function LoginForm() {
 
   async function assertAllowlist(value: string) {
     if (!isAdminEmail(value)) {
-      setMessage(ADMIN_REJECT_MESSAGE);
+      setMessage({ tone: "error", text: ADMIN_REJECT_MESSAGE });
       return false;
     }
     const response = await fetch("/api/admin/login-check", {
@@ -45,7 +51,7 @@ function LoginForm() {
     });
     if (!response.ok) {
       const payload = (await response.json()) as { error?: string };
-      setMessage(payload.error || ADMIN_REJECT_MESSAGE);
+      setMessage({ tone: "error", text: payload.error || ADMIN_REJECT_MESSAGE });
       return false;
     }
     return true;
@@ -58,8 +64,12 @@ function LoginForm() {
     try {
       const allowed = await assertAllowlist(email);
       if (!allowed) return;
+      if (!password.trim()) {
+        setMessage({ tone: "error", text: "Enter the admin password." });
+        return;
+      }
       if (!configured) {
-        setMessage("Supabase is not configured. Use Admin Demo Mode.");
+        setMessage({ tone: "error", text: "Supabase is not configured. Use Admin Demo Mode." });
         return;
       }
       const supabase = createClient();
@@ -68,11 +78,13 @@ function LoginForm() {
         password,
       });
       if (error) {
-        setMessage(error.message);
+        setMessage({ tone: "error", text: error.message });
         return;
       }
       router.replace("/");
       router.refresh();
+    } catch (error) {
+      setMessage({ tone: "error", text: error instanceof Error ? error.message : "Sign-in failed." });
     } finally {
       setBusy(false);
     }
@@ -85,7 +97,7 @@ function LoginForm() {
       const allowed = await assertAllowlist(email);
       if (!allowed) return;
       if (!configured) {
-        setMessage("Supabase is not configured. Use Admin Demo Mode.");
+        setMessage({ tone: "error", text: "Supabase is not configured. Use Admin Demo Mode." });
         return;
       }
       const supabase = createClient();
@@ -94,10 +106,12 @@ function LoginForm() {
         options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
       });
       if (error) {
-        setMessage(error.message);
+        setMessage({ tone: "error", text: error.message });
         return;
       }
-      setMessage("Magic link sent to admin@audentix.com.");
+      setMessage({ tone: "success", text: "Magic link sent. Check the admin inbox to finish signing in." });
+    } catch (error) {
+      setMessage({ tone: "error", text: error instanceof Error ? error.message : "Could not send magic link." });
     } finally {
       setBusy(false);
     }
@@ -112,14 +126,24 @@ function LoginForm() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4 text-[var(--fg)]">
       <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
-        <div className="mb-6 flex items-start gap-3">
-          <div className="rounded-lg border border-[var(--border)] p-2">
-            <Shield className="size-5" />
+        <div className="mb-6 flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg border border-[var(--accent)] p-2 text-[var(--accent)]">
+              <Shield className="size-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight">Apex Vault Admin</h1>
+              <p className="mt-1 text-sm text-[var(--muted)]">{helper}</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight">Apex Vault Admin</h1>
-            <p className="mt-1 text-sm text-[var(--muted)]">{helper}</p>
-          </div>
+          <button
+            type="button"
+            onClick={toggle}
+            className="rounded-md p-2 text-[var(--muted)] hover:bg-[var(--hover)] hover:text-[var(--fg)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+          </button>
         </div>
 
         <form className="space-y-4" onSubmit={(event) => void onPassword(event)}>
@@ -129,7 +153,7 @@ function LoginForm() {
               autoComplete="username"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="admin@audentix.com"
+              placeholder="Admin email"
             />
           </Field>
           <Field label="Password">
@@ -141,7 +165,11 @@ function LoginForm() {
               placeholder="Admin password"
             />
           </Field>
-          {message ? <p className="text-sm text-red-600">{message}</p> : null}
+          {message ? (
+            <p className={`text-sm ${message.tone === "success" ? "text-emerald-700 dark:text-emerald-300" : "text-red-600"}`}>
+              {message.text}
+            </p>
+          ) : null}
           <Button type="submit" className="w-full" disabled={busy}>
             <KeyRound className="size-4" />
             Sign in

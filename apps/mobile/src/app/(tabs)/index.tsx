@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 
 import { Chip } from '@/components/Chip';
 import { ProgressRing, StackedBar } from '@/components/charts';
@@ -11,6 +11,7 @@ import { PerkCard, PerkCardSkeleton } from '@/components/PerkCard';
 import { ApexMark } from '@/components/illustrations';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { useAuth } from '@/context/AuthContext';
 import { useCatalog, useVault } from '@/context/AppProviders';
 import { useEligibility } from '@/context/EligibilityContext';
 import { catalogHeadlineValue } from '@/data/perks';
@@ -62,6 +63,7 @@ function makeStyles(colors: Palette) {
     actions: {
       flexDirection: 'row' as const,
       justifyContent: 'space-between' as const,
+      paddingRight: 72,
     },
     action: {
       alignItems: 'center' as const,
@@ -109,6 +111,7 @@ function makeStyles(colors: Palette) {
       borderColor: colors.separator,
       color: colors.label,
       paddingHorizontal: spacing.lg,
+      paddingRight: 76,
     },
     pills: {
       gap: spacing.sm,
@@ -135,8 +138,10 @@ function makeStyles(colors: Palette) {
 }
 
 export default function DiscoverScreen() {
-  const { perks, source, loading } = useCatalog();
+  const { perks, source, loading, error, refresh } = useCatalog();
   const vault = useVault();
+  const auth = useAuth();
+  const { width } = useWindowDimensions();
   const eligibility = useEligibility();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -216,8 +221,26 @@ export default function DiscoverScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen extraBottom={chrome.discoverFabClearance}>
-        <ScreenHeader eyebrow="Your credit overview" title="Welcome to Apex Vault" />
+      <Screen extraBottom={chrome.discoverFabClearance + (width < 360 ? 24 : 0)}>
+        <ScreenHeader
+          eyebrow="Your credit overview"
+          title={
+            auth.signedIn && auth.session.kind !== 'guest'
+              ? `Welcome, ${
+                  (auth.session.kind === 'demo' ? auth.session.name : auth.session.email.split('@')[0] || 'founder')
+                    .split(' ')[0]
+                }`
+              : 'Welcome to Apex Vault'
+          }
+        />
+        {error ? (
+          <View style={{ gap: 8 }}>
+            <Text style={[type.callout, { color: colors.danger }]}>Couldn’t load perks. {error}</Text>
+            <Pressable onPress={() => void refresh()} style={{ minHeight: 44, justifyContent: 'center' }}>
+              <Text style={[type.callout, { color: colors.accentText }]}>Retry</Text>
+            </Pressable>
+          </View>
+        ) : null}
 
         {showSkeleton ? (
           <View style={{ height: 196, borderRadius: 28, backgroundColor: colors.surface }} />
@@ -323,9 +346,20 @@ export default function DiscoverScreen() {
                   />
                 ))}
             {!showSkeleton && visible.length === 0 ? (
-              <Text style={styles.empty}>
-                {query.trim() ? `No perks match “${query.trim()}”` : 'No perks match that filter'}
-              </Text>
+              <View style={{ gap: 8 }}>
+                <Text style={styles.empty}>
+                  {query.trim() ? `No perks match “${query.trim()}”` : 'No perks match that filter'}
+                </Text>
+                <Pressable
+                  onPress={() => {
+                    setQuery('');
+                    setCategory('All');
+                    setSort('Highest Value');
+                  }}
+                  style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.lg }}>
+                  <Text style={[type.callout, { color: colors.accentText }]}>Clear filters</Text>
+                </Pressable>
+              </View>
             ) : null}
           </View>
 

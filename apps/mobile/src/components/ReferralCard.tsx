@@ -96,7 +96,7 @@ export function ReferralCard({
   vote?: VoteValue;
   trusted?: boolean;
   highlighted?: boolean;
-  onVote: (next: VoteValue) => void;
+  onVote: (next: VoteValue) => Promise<boolean> | boolean;
   onReport: () => void;
 }) {
   const [copied, setCopied] = useState(false);
@@ -106,8 +106,9 @@ export function ReferralCard({
 
   async function tapVote(next: VoteValue) {
     try {
-      onVote(next);
-      await hapticSuccess();
+      const ok = await onVote(next);
+      if (ok) await hapticSuccess();
+      else await hapticError();
     } catch {
       await hapticError();
     }

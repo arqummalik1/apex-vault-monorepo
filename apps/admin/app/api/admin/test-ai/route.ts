@@ -12,6 +12,19 @@ type TestBody = {
   fallback?: boolean;
 };
 
+function sameOrigin(left: string, right: string): boolean {
+  try {
+    return new URL(left).origin === new URL(right).origin;
+  } catch {
+    return false;
+  }
+}
+
+function tokenLimitPayload(model: string): Record<string, number> {
+  const reasoning = /^(o1|o3|o4|gpt-5)/i.test(model.trim()) || /reasoning/i.test(model);
+  return reasoning ? { max_completion_tokens: 1 } : { max_tokens: 1 };
+}
+
 export async function POST(request: Request) {
   const admin = await requireAdmin();
   if (!admin.ok) {
@@ -35,11 +48,13 @@ export async function POST(request: Request) {
       if (body.fallback) {
         baseUrl = baseUrl || values.AI_FALLBACK_BASE_URL || "";
         model = model || values.AI_FALLBACK_MODEL || "";
-        apiKey = apiKey || values.AI_FALLBACK_API_KEY || "";
+        const savedBase = values.AI_FALLBACK_BASE_URL || "";
+        apiKey = apiKey || (sameOrigin(baseUrl || savedBase, savedBase) ? values.AI_FALLBACK_API_KEY || "" : "");
       } else {
         baseUrl = baseUrl || values.AI_BASE_URL || "";
         model = model || values.AI_MODEL || "";
-        apiKey = apiKey || values.AI_API_KEY || "";
+        const savedBase = values.AI_BASE_URL || "";
+        apiKey = apiKey || (sameOrigin(baseUrl, savedBase) ? values.AI_API_KEY || "" : "");
       }
     } catch (error) {
       return Response.json(
@@ -74,8 +89,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         model,
         messages: [{ role: "user", content: "ping" }],
-        max_tokens: 1,
-        max_completion_tokens: 1,
+        ...tokenLimitPayload(model),
         temperature: 0,
       }),
       signal: AbortSignal.timeout(15000),

@@ -124,7 +124,7 @@ function makeStyles(colors: Palette) {
       backgroundColor: colors.savedTint,
     },
     reserveFab: {
-      paddingRight: 84,
+      paddingRight: 76,
     },
     skeletonTile: {
       width: 44,
