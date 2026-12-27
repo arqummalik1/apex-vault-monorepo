@@ -3,7 +3,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,7 +11,7 @@ import { LiquidGlassSurface } from '@/components/LiquidGlassSurface';
 import { hapticImpact, hapticSelection } from '@/lib/haptics';
 import { useTabBarHidden } from '@/lib/keyboard';
 import { useTheme } from '@/theme/ThemeContext';
-import { chrome, fonts } from '@/theme/tokens';
+import { chrome, contentMaxWidth, fonts, layout } from '@/theme/tokens';
 
 const LENS_INSET = 8;
 
@@ -26,6 +26,9 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
   const insets = useSafeAreaInsets();
   const hidden = useTabBarHidden();
   const { colors } = useTheme();
+  const { width: viewportWidth } = useWindowDimensions();
+  const tablet = viewportWidth >= layout.tabletBreakpoint;
+  const barMaxWidth = tablet ? contentMaxWidth(viewportWidth) : undefined;
   const [width, setWidth] = useState(0);
   const [preview, setPreview] = useState(state.index);
   const [interacting, setInteracting] = useState(false);
@@ -61,10 +64,6 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     }).start();
   }, [count, interacting, lensX, reduceMotion, state.index]);
 
-  function hapticLift() {
-    void hapticImpact('light');
-  }
-
   function hapticTick() {
     void hapticSelection();
   }
@@ -74,7 +73,9 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     if (!route) return;
     const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
     if (index !== state.index && !event.defaultPrevented) navigateToTab(route.key);
-    if (index !== state.index) void hapticImpact('light');
+    const skipCommitHaptic = dragged.current;
+    dragged.current = false;
+    if (index !== state.index && !skipCommitHaptic) void hapticImpact('light');
   }
 
   function indexForX(x: number) {
@@ -98,7 +99,6 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
       easing: Easing.out(Easing.quad),
       useNativeDriver: false,
     }).start();
-    hapticLift();
   }
 
   function move(x: number) {
@@ -180,7 +180,11 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
             setWidth(next);
             lensX.setValue((next / count) * state.index + next / count / 2);
           }}
-          style={[styles.bar, Platform.OS === 'web' ? ({ touchAction: 'none' } as object) : null]}>
+          style={[
+            styles.bar,
+            { width: '100%', maxWidth: barMaxWidth },
+            Platform.OS === 'web' ? ({ touchAction: 'none' } as object) : null,
+          ]}>
           <LiquidGlassSurface radius={32} style={styles.glass} interactive>
             <Animated.View
               pointerEvents="none"
@@ -257,6 +261,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
+    alignItems: 'center',
   },
   bar: {
     height: chrome.tabBarHeight,

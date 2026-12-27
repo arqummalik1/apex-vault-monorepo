@@ -8,6 +8,7 @@ function makeStyles(colors: Palette) {
   return {
     chip: {
       minHeight: 44,
+      minWidth: 44,
       height: 44,
       justifyContent: 'center' as const,
       alignItems: 'center' as const,

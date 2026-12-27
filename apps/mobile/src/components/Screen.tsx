@@ -5,19 +5,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SkyClouds } from '@/components/illustrations';
 import { useTheme } from '@/theme/ThemeContext';
-import { chrome, layout, spacing, tabBarReserved } from '@/theme/tokens';
+import { chrome, contentMaxWidth, layout, spacing, tabBarReserved } from '@/theme/tokens';
 
 export function Screen({
   children,
   scroll = true,
   tabbed = true,
   extraBottom = 0,
+  gap = spacing.xxl,
   scrollRef,
 }: {
   children: ReactNode;
   scroll?: boolean;
   tabbed?: boolean;
   extraBottom?: number;
+  gap?: number;
   scrollRef?: RefObject<ScrollViewInstance | null>;
 }) {
   const insets = useSafeAreaInsets();
@@ -28,6 +30,7 @@ export function Screen({
   const paddingBottom =
     (tabbed ? tabBarReserved(insets.bottom) + chrome.scrollClearance : Math.max(insets.bottom, 16) + 16) + extraBottom;
   const paddingHorizontal = desktop ? 32 : layout.inset;
+  const maxWidth = contentMaxWidth(width);
 
   const atmosphere = (
     <View pointerEvents="none" style={styles.sky}>
@@ -42,11 +45,11 @@ export function Screen({
       style={styles.root}
       contentContainerStyle={{ paddingTop, paddingBottom, alignItems: 'center' }}
       keyboardShouldPersistTaps="handled">
-      <View style={[styles.inner, { maxWidth: layout.maxContent, paddingHorizontal }]}>{children}</View>
+      <View style={[styles.inner, { maxWidth, paddingHorizontal, gap }]}>{children}</View>
     </ScrollView>
   ) : (
-    <View style={[styles.root, { paddingTop }]}>
-      <View style={[styles.inner, styles.fill, { maxWidth: layout.maxContent, paddingHorizontal, paddingBottom }]}>
+    <View style={[styles.root, { paddingTop, alignItems: 'center' }]}>
+      <View style={[styles.inner, styles.fill, { maxWidth, paddingHorizontal, paddingBottom, gap }]}>
         {children}
       </View>
     </View>
