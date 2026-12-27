@@ -33,9 +33,8 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
   const [preview, setPreview] = useState(state.index);
   const [interacting, setInteracting] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const dragged = useRef(false);
+  const ticked = useRef(false);
   const pointerCommitted = useRef(false);
-  const startX = useRef(0);
   const widthRef = useRef(0);
   const previewRef = useRef(state.index);
   const [lensX] = useState(() => new Animated.Value(0));
@@ -73,8 +72,8 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     if (!route) return;
     const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
     if (index !== state.index && !event.defaultPrevented) navigateToTab(route.key);
-    const skipCommitHaptic = dragged.current;
-    dragged.current = false;
+    const skipCommitHaptic = ticked.current;
+    ticked.current = false;
     if (index !== state.index && !skipCommitHaptic) void hapticImpact('light');
   }
 
@@ -85,9 +84,8 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
   }
 
   function begin(x: number) {
-    dragged.current = false;
+    ticked.current = false;
     pointerCommitted.current = false;
-    startX.current = x;
     setInteracting(true);
     const next = indexForX(x);
     previewRef.current = next;
@@ -102,7 +100,6 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
   }
 
   function move(x: number) {
-    if (Math.abs(x - startX.current) > 8) dragged.current = true;
     const slot = widthRef.current / count;
     const half = slot / 2;
     lensX.setValue(Math.max(half, Math.min(widthRef.current - half, x)));
@@ -110,6 +107,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     if (next !== previewRef.current) {
       previewRef.current = next;
       setPreview(next);
+      ticked.current = true;
       hapticTick();
     }
   }
@@ -146,6 +144,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     lift.setValue(0);
     setPreview(state.index);
     setInteracting(false);
+    ticked.current = false;
   }
 
   const pan = useMemo(
