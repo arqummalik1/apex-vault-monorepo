@@ -1,0 +1,137 @@
+import { useState } from 'react';
+import { Modal, Pressable, Text, View } from 'react-native';
+
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { useThemedStyles } from '@/theme/useThemedStyles';
+import type { Palette } from '@/theme/palettes';
+import { type } from '@/theme/tokens';
+import { REPORT_REASONS, type CommunityReferral, type ReportReason } from '@/types/referral';
+
+function makeStyles(colors: Palette) {
+  return {
+    scrim: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.36)',
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+      padding: 20,
+    },
+    modal: {
+      width: '100%' as const,
+      maxWidth: 520,
+      backgroundColor: colors.surface,
+      borderRadius: 20,
+      padding: 24,
+      gap: 12,
+    },
+    title: {
+      ...type.sectionTitle,
+      color: colors.label,
+    },
+    copy: {
+      ...type.callout,
+      color: colors.secondaryLabel,
+    },
+    reasons: {
+      gap: 8,
+    },
+    reason: {
+      minHeight: 44,
+      justifyContent: 'center' as const,
+      borderRadius: 12,
+      paddingHorizontal: 12,
+      backgroundColor: colors.surfaceNested,
+    },
+    reasonOn: {
+      backgroundColor: colors.accentSoft,
+    },
+    reasonLabel: {
+      ...type.callout,
+      color: colors.label,
+    },
+    reasonLabelOn: {
+      fontFamily: type.headline.fontFamily,
+      color: colors.label,
+    },
+    blockBtn: {
+      minHeight: 44,
+      justifyContent: 'center' as const,
+    },
+    block: {
+      ...type.body,
+      color: colors.danger,
+      textAlign: 'center' as const,
+    },
+    cancelBtn: {
+      minHeight: 44,
+      justifyContent: 'center' as const,
+    },
+    cancel: {
+      ...type.body,
+      color: colors.secondaryLabel,
+      textAlign: 'center' as const,
+    },
+  };
+}
+
+export function ReportReferralModal({
+  post,
+  onClose,
+  onReport,
+  onBlock,
+}: {
+  post: CommunityReferral | null;
+  onClose: () => void;
+  onReport: (reason: ReportReason) => Promise<void>;
+  onBlock: () => Promise<void>;
+}) {
+  const styles = useThemedStyles(makeStyles);
+  const [reason, setReason] = useState<ReportReason>('spam');
+  const [busy, setBusy] = useState(false);
+
+  if (!post) return null;
+
+  return (
+    <Modal visible animationType="fade" transparent onRequestClose={onClose}>
+      <View style={styles.scrim}>
+        <View style={styles.modal}>
+          <Text style={styles.title}>Report post</Text>
+          <Text style={styles.copy}>
+            Flag {post.platform} if the invite is spam, expired, misleading, or abusive. Reported posts hide on this
+            device
+          </Text>
+          <View style={styles.reasons}>
+            {REPORT_REASONS.map((item) => (
+              <Pressable
+                key={item.id}
+                onPress={() => setReason(item.id)}
+                style={[styles.reason, reason === item.id && styles.reasonOn]}>
+                <Text style={[styles.reasonLabel, reason === item.id && styles.reasonLabelOn]}>{item.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <PrimaryButton
+            label={busy ? 'Sending…' : 'Submit report'}
+            onPress={() => {
+              if (busy) return;
+              setBusy(true);
+              void onReport(reason).finally(() => setBusy(false));
+            }}
+          />
+          <Pressable
+            onPress={() => {
+              if (busy) return;
+              setBusy(true);
+              void onBlock().finally(() => setBusy(false));
+            }}
+            style={styles.blockBtn}>
+            <Text style={styles.block}>Block {post.authorLabel}</Text>
+          </Pressable>
+          <Pressable onPress={onClose} style={styles.cancelBtn}>
+            <Text style={styles.cancel}>Cancel</Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+}

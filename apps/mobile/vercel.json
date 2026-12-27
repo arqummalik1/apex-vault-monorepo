@@ -1,0 +1,9 @@
+{
+  "buildCommand": "npx expo export --platform web",
+  "outputDirectory": "dist",
+  "framework": null,
+  "rewrites": [
+    { "source": "/perk/(.*)", "destination": "/perk/$1" },
+    { "source": "/feed/(.*)", "destination": "/feed/$1" }
+  ]
+}

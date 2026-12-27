@@ -1,36 +1,50 @@
-# Apex Vault Admin
+# Apex Vault
 
-Standalone admin console for the Apex Vault startup perks platform.
+Monorepo for the Apex Vault consumer app and the founder admin dashboard. Both apps share one Supabase project.
 
-## What it controls
+## Layout
 
-- Separate admin login allowlisted to `admin@audentix.com`
-- Perks catalog CRUD
-- Users, invites, and referrals
-- Community feed moderation, submissions, and reports
-- Scrape sources, run logs, and manual scraper trigger
-- AI concierge logs, push tokens, health checks, and app flags
-- Settings & API Keys for Groq and any OpenAI-compatible provider, backend secrets, and mobile OAuth config
+- `apps/mobile` — Expo / React Native app for iOS, Android, and web
+- `apps/admin` — Next.js admin console, allowlisted to `admin@audentix.com`
+- `supabase` — shared migrations, seed data, and Edge Functions
 
 ## Local setup
 
+Admin dashboard:
+
 ```bash
-npm install
-npm run dev
+npm --prefix apps/admin install
+npm run dev:admin
 ```
 
-If `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are unset, the login screen offers **Admin Demo Mode** with sample data.
+If `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are unset, the admin login screen offers Demo Mode.
 
-## Live backend
+Mobile app:
 
-1. Apply `supabase/admin_rls_migration.sql` and `supabase/admin_settings_migration.sql` on the Apex Vault Supabase project.
-2. Create a confirmed Auth user for `admin@audentix.com`.
-3. Set:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SCRAPE_CRON_SECRET` (server only)
-   - `SUPABASE_SERVICE_ROLE_KEY` (optional, server only, used to show founder emails)
+```bash
+npm --prefix apps/mobile install
+npm run start:mobile
+```
 
-The scraper trigger calls `/api/admin/trigger-scrape`, which verifies the admin session and then calls the `daily-perks-scraper` Edge Function with `SCRAPE_CRON_SECRET`. The secret never ships to the browser.
+## Vercel
 
-After login, open **Settings** to save Groq or another OpenAI-compatible provider, optional fallback credentials, scrape secret, and OAuth/mobile values in `public.admin_app_settings`. Secret values are masked in the dashboard. Edge Functions that use `SUPABASE_SERVICE_ROLE_KEY` can read the same table.
+Create two Vercel projects from this repository.
+
+Admin:
+
+- Root Directory: `apps/admin`
+- Framework: Next.js
+- Environment: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and optionally `SCRAPE_CRON_SECRET` and `SUPABASE_SERVICE_ROLE_KEY`
+
+Mobile web:
+
+- Root Directory: `apps/mobile`
+- Build Command: `npx expo export --platform web`
+- Output Directory: `dist`
+- Environment: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+
+Native iOS and Android builds still go through EAS, not Vercel.
+
+## Backend
+
+Apply the SQL in `supabase/migrations`, then `supabase/admin_rls_migration.sql` and `supabase/admin_settings_migration.sql`. Deploy `ai-concierge` and `daily-perks-scraper` from `supabase/functions`.
