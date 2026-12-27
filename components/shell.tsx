@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Bot,
   Gift,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -29,6 +30,7 @@ const NAV = [
   { href: "/feed", label: "Feed", icon: MessageSquare },
   { href: "/scraping", label: "Scraping", icon: Radar },
   { href: "/controls", label: "Controls", icon: Bot },
+  { href: "/settings", label: "Settings", icon: KeyRound },
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {

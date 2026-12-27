@@ -1,5 +1,6 @@
 import { getSupabaseUrl } from "@/lib/admin";
 import { requireAdmin } from "@/lib/require-admin";
+import { readLiveSecret } from "@/lib/settings-store";
 
 export async function GET() {
   const admin = await requireAdmin();
@@ -10,7 +11,7 @@ export async function GET() {
     return Response.json({ emails: {} });
   }
 
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? "";
+  const serviceKey = await readLiveSecret("SUPABASE_SERVICE_ROLE_KEY");
   if (!serviceKey) {
     return Response.json({ emails: {}, note: "Service role key not configured." });
   }

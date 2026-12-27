@@ -1,5 +1,6 @@
 import { getSupabaseAnonKey, getSupabaseUrl, isSupabaseConfigured } from "@/lib/admin";
 import { requireAdmin } from "@/lib/require-admin";
+import { readLiveSecret } from "@/lib/settings-store";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET() {
@@ -45,6 +46,6 @@ export async function GET() {
     supabase: supabaseStatus,
     edgeFunctions: edgeStatus,
     adminRls: rlsStatus,
-    scrapeSecret: Boolean(process.env.SCRAPE_CRON_SECRET?.trim()),
+    scrapeSecret: Boolean(await readLiveSecret("SCRAPE_CRON_SECRET")),
   });
 }

@@ -1,5 +1,6 @@
 import { getSupabaseUrl, isSupabaseConfigured } from "@/lib/admin";
 import { requireAdmin } from "@/lib/require-admin";
+import { readLiveSecret } from "@/lib/settings-store";
 
 export async function POST() {
   const admin = await requireAdmin();
@@ -11,7 +12,7 @@ export async function POST() {
     return Response.json({ ok: true, demo: true, status: "success" });
   }
 
-  const secret = process.env.SCRAPE_CRON_SECRET?.trim() ?? "";
+  const secret = await readLiveSecret("SCRAPE_CRON_SECRET");
   if (secret.length < 16) {
     return Response.json(
       { error: "SCRAPE_CRON_SECRET is not configured on the server." },
