@@ -9,6 +9,8 @@ const FOCUSABLE =
 function useDialogChrome(open: boolean, onClose: () => void) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -20,7 +22,7 @@ function useDialogChrome(open: boolean, onClose: () => void) {
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== "Tab" || !panel) return;
@@ -34,10 +36,11 @@ function useDialogChrome(open: boolean, onClose: () => void) {
       }
       const first = items[0];
       const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === panel)) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && (active === last || active === panel)) {
         event.preventDefault();
         first.focus();
       }
@@ -48,7 +51,7 @@ function useDialogChrome(open: boolean, onClose: () => void) {
       document.removeEventListener("keydown", onKey);
       previousFocus.current?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   return panelRef;
 }

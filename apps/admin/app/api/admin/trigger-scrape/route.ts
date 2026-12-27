@@ -28,7 +28,7 @@ export async function POST() {
         Authorization: `Bearer ${secret}`,
         "Content-Type": "application/json",
       },
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(120000),
     });
 
     const payload = await response.json().catch(() => ({}));

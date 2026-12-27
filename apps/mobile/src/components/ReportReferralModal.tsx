@@ -122,8 +122,9 @@ export function ReportReferralModal({
 
   return (
     <Modal visible animationType="fade" transparent onRequestClose={onClose}>
-      <Pressable style={styles.scrim} onPress={onClose}>
-        <Pressable style={[styles.modal, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]} onPress={() => {}}>
+      <View style={styles.scrim}>
+        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Dismiss" />
+        <View style={[styles.modal, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
           <View style={styles.grabber} />
           <View style={styles.header}>
             <Text style={styles.title}>Report post</Text>
@@ -165,8 +166,8 @@ export function ReportReferralModal({
           <Pressable onPress={onClose} style={styles.cancelBtn}>
             <Text style={styles.cancel}>Cancel</Text>
           </Pressable>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }

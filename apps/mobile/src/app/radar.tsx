@@ -230,8 +230,9 @@ export default function RadarScreen() {
       </View>
 
       <Modal visible={open} animationType="fade" transparent onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.modalScrim} onPress={() => setOpen(false)}>
-          <Pressable style={[styles.modal, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]} onPress={() => {}}>
+        <View style={styles.modalScrim}>
+          <Pressable style={{ flex: 1 }} onPress={() => setOpen(false)} accessibilityLabel="Dismiss" />
+          <View style={[styles.modal, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
             <View style={styles.grabber} />
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Submit a perk</Text>
@@ -249,8 +250,8 @@ export default function RadarScreen() {
             <Pressable onPress={() => setOpen(false)} style={styles.cancelBtn}>
               <Text style={styles.cancel}>Cancel</Text>
             </Pressable>
-          </Pressable>
-        </Pressable>
+          </View>
+        </View>
       </Modal>
     </Screen>
   );

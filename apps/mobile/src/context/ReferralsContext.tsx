@@ -11,6 +11,7 @@ import {
 import {
   applyLocalVote,
   createReferral,
+  loadCommunityFeedEnabled,
   loadLocalReferrals,
   loadRemoteReferrals,
   saveLocalReferrals,
@@ -27,6 +28,7 @@ type ReferralsState = {
   source: 'local' | 'supabase';
   loading: boolean;
   error: string | null;
+  feedEnabled: boolean;
   refresh: () => Promise<void>;
   share: (draft: ReferralDraft) => Promise<string | null>;
   vote: (referralId: string, next: VoteValue) => Promise<void>;
@@ -45,6 +47,7 @@ export function ReferralsProvider({ children }: { children: ReactNode }) {
   const [source, setSource] = useState<'local' | 'supabase'>('local');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [feedEnabled, setFeedEnabled] = useState(true);
 
   const hydrateModeration = useCallback(async () => {
     setReports(await loadLocalReports());
@@ -54,47 +57,55 @@ export function ReferralsProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const remote = await loadRemoteReferrals();
-    if (remote) {
-      setPosts(remote.posts);
-      setVotes(remote.votes);
-      setSource('supabase');
-      setError(remote.error);
+    try {
+      setFeedEnabled(await loadCommunityFeedEnabled());
+      const remote = await loadRemoteReferrals();
+      if (remote && !remote.error) {
+        setPosts(remote.posts);
+        setVotes(remote.votes);
+        setSource('supabase');
+        await hydrateModeration();
+        return;
+      }
+      const local = await loadLocalReferrals();
+      setPosts(local.posts);
+      setVotes(local.votes);
+      setSource('local');
+      setError(remote?.error ?? null);
       await hydrateModeration();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't load the feed");
+    } finally {
       setLoading(false);
-      return;
     }
-    const local = await loadLocalReferrals();
-    setPosts(local.posts);
-    setVotes(local.votes);
-    setSource('local');
-    setError(null);
-    await hydrateModeration();
-    setLoading(false);
   }, [hydrateModeration]);
 
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const remote = await loadRemoteReferrals();
-      if (cancelled) return;
-      if (remote) {
-        setPosts(remote.posts);
-        setVotes(remote.votes);
-        setSource('supabase');
-        setError(remote.error);
+      try {
+        setFeedEnabled(await loadCommunityFeedEnabled());
+        const remote = await loadRemoteReferrals();
+        if (cancelled) return;
+        if (remote && !remote.error) {
+          setPosts(remote.posts);
+          setVotes(remote.votes);
+          setSource('supabase');
+          await hydrateModeration();
+          return;
+        }
+        const local = await loadLocalReferrals();
+        if (cancelled) return;
+        setPosts(local.posts);
+        setVotes(local.votes);
+        setSource('local');
+        setError(remote?.error ?? null);
         await hydrateModeration();
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Couldn't load the feed");
+      } finally {
         if (!cancelled) setLoading(false);
-        return;
       }
-      const local = await loadLocalReferrals();
-      if (cancelled) return;
-      setPosts(local.posts);
-      setVotes(local.votes);
-      setSource('local');
-      setError(null);
-      await hydrateModeration();
-      if (!cancelled) setLoading(false);
     })();
     return () => {
       cancelled = true;
@@ -116,8 +127,10 @@ export function ReferralsProvider({ children }: { children: ReactNode }) {
       source,
       loading,
       error,
+      feedEnabled,
       refresh,
       share: async (draft) => {
+        if (!feedEnabled) return 'The community feed is currently disabled.';
         const error = validateDraft(draft);
         if (error) return error;
         const nextPosts = await createReferral(draft, posts);
@@ -125,6 +138,7 @@ export function ReferralsProvider({ children }: { children: ReactNode }) {
         return null;
       },
       vote: async (referralId, next) => {
+        if (!feedEnabled) return;
         const current = votes[referralId];
         const removing = current === next;
         const local = applyLocalVote(posts, votes, referralId, next);
@@ -161,7 +175,7 @@ export function ReferralsProvider({ children }: { children: ReactNode }) {
         setSource('local');
       },
     }),
-    [blockedAuthors, error, loading, persistLocal, posts, refresh, reports, source, votes],
+    [blockedAuthors, error, feedEnabled, loading, persistLocal, posts, refresh, reports, source, votes],
   );
 
   return <ReferralsContext.Provider value={value}>{children}</ReferralsContext.Provider>;

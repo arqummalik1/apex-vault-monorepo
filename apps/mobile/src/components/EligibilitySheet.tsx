@@ -155,8 +155,9 @@ export function EligibilitySheet() {
       onShow={openReset}
       onRequestClose={eligibility.closeSheet}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Pressable style={styles.scrim} onPress={eligibility.closeSheet}>
-        <Pressable style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]} onPress={() => {}}>
+      <View style={styles.scrim}>
+        <Pressable style={{ flex: 1 }} onPress={eligibility.closeSheet} accessibilityLabel="Dismiss" />
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>
           <View style={styles.grabber} />
           <View style={styles.header}>
@@ -267,8 +268,8 @@ export function EligibilitySheet() {
             </Pressable>
           </View>
           </ScrollView>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
       </KeyboardAvoidingView>
     </Modal>
   );

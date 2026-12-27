@@ -104,6 +104,17 @@ export async function saveLocalReferrals(posts: CommunityReferral[], votes: Vote
   await writeJson(VOTES_KEY, votes);
 }
 
+export async function loadCommunityFeedEnabled(): Promise<boolean> {
+  const supabase = getSupabase();
+  if (!supabase || !isSupabaseConfigured) return true;
+  const { data, error } = await supabase.from('app_settings').select('value').eq('key', 'community_feed_enabled').maybeSingle();
+  if (error || !data) return true;
+  const value = data.value;
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'string') return value.trim().toLowerCase() !== 'false';
+  return true;
+}
+
 export async function loadRemoteReferrals(): Promise<
   { posts: CommunityReferral[]; votes: VoteMap; error: string | null } | null
 > {
@@ -114,7 +125,7 @@ export async function loadRemoteReferrals(): Promise<
     .from('community_referrals')
     .select('*')
     .order('created_at', { ascending: false });
-  if (error || !data) return { posts: EXAMPLE_REFERRALS, votes: {}, error: error?.message || "Couldn't load the feed" };
+  if (error || !data) return { posts: [], votes: {}, error: error?.message || "Couldn't load the feed" };
 
   const posts = (data as ReferralRow[]).map(mapRow);
   const votes: VoteMap = {};
@@ -126,7 +137,7 @@ export async function loadRemoteReferrals(): Promise<
     }
   }
 
-  return { posts: posts.length > 0 ? posts : EXAMPLE_REFERRALS, votes, error: null };
+  return { posts, votes, error: null };
 }
 
 export async function createReferral(draft: ReferralDraft, current: CommunityReferral[]): Promise<CommunityReferral[]> {

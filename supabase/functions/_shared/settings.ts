@@ -84,8 +84,9 @@ export async function loadRuntimeSettings(client: SupabaseClient = serviceClient
       for (const row of data ?? []) {
         const key = String(row.key ?? '') as keyof RuntimeSettings;
         if (!SETTING_KEYS.includes(key)) continue;
-        const stored = typeof row.value === 'string' ? row.value.trim() : '';
-        if (stored) values[key] = stored;
+        // A stored row wins even when blank, so an admin-cleared secret does not
+        // silently fall back to a leftover Edge Function environment value.
+        values[key] = typeof row.value === 'string' ? row.value.trim() : '';
       }
     }
   } catch {
@@ -108,17 +109,27 @@ export async function loadRuntimeSettings(client: SupabaseClient = serviceClient
         ? 'https://api.openai.com/v1'
         : provider === 'openrouter'
           ? 'https://openrouter.ai/api/v1'
-          : 'https://api.groq.com/openai/v1';
+          : provider === 'anthropic'
+            ? ''
+            : 'https://api.groq.com/openai/v1';
   }
 
   return values;
 }
 
+const FAIL_CLOSED_CONTROLS: AppControls = {
+  ...DEFAULT_CONTROLS,
+  maintenance_mode: true,
+  concierge_enabled: false,
+  community_feed_enabled: false,
+  scrape_enabled: false,
+};
+
 export async function loadAppControls(client: SupabaseClient = serviceClient()): Promise<AppControls> {
   const controls = { ...DEFAULT_CONTROLS };
   try {
     const { data, error } = await client.from('app_settings').select('key, value');
-    if (error || !data) return controls;
+    if (error || !data) return { ...FAIL_CLOSED_CONTROLS };
     for (const row of data) {
       const key = String(row.key ?? '') as keyof AppControls;
       if (!(key in controls)) continue;
@@ -129,9 +140,13 @@ export async function loadAppControls(client: SupabaseClient = serviceClient()):
       }
     }
   } catch {
-    return controls;
+    return { ...FAIL_CLOSED_CONTROLS };
   }
   return controls;
+}
+
+export function fallbackReady(settings: RuntimeSettings): boolean {
+  return Boolean(settings.AI_FALLBACK_BASE_URL && settings.AI_FALLBACK_API_KEY && settings.AI_FALLBACK_MODEL);
 }
 
 export function chatCompletionsUrl(baseUrl: string): string {

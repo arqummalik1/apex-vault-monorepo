@@ -31,6 +31,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
   const [interacting, setInteracting] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const dragged = useRef(false);
+  const pointerCommitted = useRef(false);
   const startX = useRef(0);
   const widthRef = useRef(0);
   const previewRef = useRef(state.index);
@@ -84,6 +85,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
 
   function begin(x: number) {
     dragged.current = false;
+    pointerCommitted.current = false;
     startX.current = x;
     setInteracting(true);
     const next = indexForX(x);
@@ -133,6 +135,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     }).start();
     setPreview(next);
     setInteracting(false);
+    pointerCommitted.current = true;
     commit(next);
   }
 
@@ -212,7 +215,11 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
                     accessibilityState={{ selected: state.index === index }}
                     accessibilityLabel={label}
                     onPress={() => {
-                      // Pan gesture owns taps so a single press cannot commit twice.
+                      if (pointerCommitted.current) {
+                        pointerCommitted.current = false;
+                        return;
+                      }
+                      commit(index);
                     }}
                     onAccessibilityTap={() => commit(index)}
                     style={styles.item}>

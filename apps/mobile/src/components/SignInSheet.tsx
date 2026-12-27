@@ -100,8 +100,9 @@ export function SignInSheet({
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onGuest}>
-      <Pressable style={styles.scrim} onPress={onGuest}>
-        <Pressable style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]} onPress={() => {}}>
+      <View style={styles.scrim}>
+        <Pressable style={{ flex: 1 }} onPress={onGuest} accessibilityLabel="Dismiss" />
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
           <View style={styles.grabber} />
           <View style={styles.header}>
             <Text style={styles.title}>Sign in</Text>
@@ -123,8 +124,8 @@ export function SignInSheet({
           <Pressable onPress={onGuest} style={styles.guestBtn}>
             <Text style={styles.guest}>Continue as guest</Text>
           </Pressable>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }

@@ -157,15 +157,21 @@ export async function askConcierge(
   profile?: EligibilityProfile,
   perkId?: string,
 ): Promise<ConciergeResult> {
+  let attemptedEdge = false;
   try {
-    const edge = await callEdge(query, profile, perkId);
-    if (edge) return edge;
+    const supabase = getSupabase();
+    const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+    if (session?.access_token) {
+      attemptedEdge = true;
+      const edge = await callEdge(query, profile, perkId);
+      if (edge) return edge;
+    }
   } catch {
-    // Local engine keeps the chat usable offline and in demo mode.
+    attemptedEdge = true;
   }
 
   const local = localConcierge(query, perks, profile, perkId);
-  return { ...local, offline: isSupabaseConfigured };
+  return { ...local, offline: attemptedEdge };
 }
 
 export function welcomeMessage(): ChatMessage {

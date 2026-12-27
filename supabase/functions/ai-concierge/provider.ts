@@ -1,5 +1,6 @@
 import {
   chatCompletionsUrl,
+  fallbackReady,
   loadRuntimeSettings,
   type RuntimeSettings,
 } from '../_shared/settings.ts';
@@ -26,11 +27,10 @@ function providerName(settings: RuntimeSettings): AiProviderName {
 }
 
 function apiKey(settings: RuntimeSettings, provider: AiProviderName): string | null {
-  if (settings.AI_API_KEY) return settings.AI_API_KEY;
-  if (provider === 'openai') return settings.OPENAI_API_KEY || null;
-  if (provider === 'anthropic') return settings.ANTHROPIC_API_KEY || null;
-  if (provider === 'openrouter') return settings.OPENROUTER_API_KEY || null;
-  return settings.GROQ_API_KEY || null;
+  if (provider === 'openai') return settings.OPENAI_API_KEY || settings.AI_API_KEY || null;
+  if (provider === 'anthropic') return settings.ANTHROPIC_API_KEY || settings.AI_API_KEY || null;
+  if (provider === 'openrouter') return settings.OPENROUTER_API_KEY || settings.AI_API_KEY || null;
+  return settings.AI_API_KEY || settings.GROQ_API_KEY || null;
 }
 
 function models(settings: RuntimeSettings, provider: AiProviderName): string[] {
@@ -55,53 +55,63 @@ async function openAiCompatible(
   messages: ChatMessage[],
   extraHeaders: Record<string, string> = {},
 ): Promise<AiJsonResult | null> {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${key}`,
-      'Content-Type': 'application/json',
-      ...extraHeaders,
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.2,
-      response_format: { type: 'json_object' },
-      messages,
-    }),
-  });
-  if (!response.ok) return null;
-  const payload = await response.json();
-  const content = payload?.choices?.[0]?.message?.content;
-  if (!content) return null;
-  return JSON.parse(content) as AiJsonResult;
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+        ...extraHeaders,
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        response_format: { type: 'json_object' },
+        messages,
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) return null;
+    const payload = await response.json();
+    const content = payload?.choices?.[0]?.message?.content;
+    if (!content) return null;
+    return JSON.parse(content) as AiJsonResult;
+  } catch {
+    return null;
+  }
 }
 
 async function anthropicChat(key: string, model: string, messages: ChatMessage[]): Promise<AiJsonResult | null> {
   const system = messages.find((message) => message.role === 'system')?.content ?? SYSTEM_PROMPT;
   const user = messages.filter((message) => message.role === 'user').map((message) => message.content).join('\n\n');
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model,
-      max_tokens: 1200,
-      temperature: 0.2,
-      system,
-      messages: [{ role: 'user', content: `${user}\n\nReturn only JSON.` }],
-    }),
-  });
-  if (!response.ok) return null;
-  const payload = await response.json();
-  const content = payload?.content?.[0]?.text;
-  if (!content) return null;
-  const jsonStart = content.indexOf('{');
-  const jsonEnd = content.lastIndexOf('}');
-  if (jsonStart < 0 || jsonEnd < 0) return null;
-  return JSON.parse(content.slice(jsonStart, jsonEnd + 1)) as AiJsonResult;
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 1200,
+        temperature: 0.2,
+        system,
+        messages: [{ role: 'user', content: `${user}\n\nReturn only JSON.` }],
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) return null;
+    const payload = await response.json();
+    const content = payload?.content?.[0]?.text;
+    if (!content) return null;
+    const jsonStart = content.indexOf('{');
+    const jsonEnd = content.lastIndexOf('}');
+    if (jsonStart < 0 || jsonEnd < 0) return null;
+    return JSON.parse(content.slice(jsonStart, jsonEnd + 1)) as AiJsonResult;
+  } catch {
+    return null;
+  }
 }
 
 async function completeWithEndpoint(
@@ -134,11 +144,15 @@ export async function completeConciergeJson(
   ];
 
   if (key) {
-    const primary = await completeWithEndpoint(provider, primaryUrl(runtime, provider), key, models(runtime, provider), messages);
-    if (primary?.reply) return { result: primary, engine: `${provider}-edge` };
+    try {
+      const primary = await completeWithEndpoint(provider, primaryUrl(runtime, provider), key, models(runtime, provider), messages);
+      if (primary?.reply) return { result: primary, engine: `${provider}-edge` };
+    } catch {
+      // Continue to the fallback provider when the primary request throws.
+    }
   }
 
-  if (runtime.AI_FALLBACK_BASE_URL && runtime.AI_FALLBACK_API_KEY && runtime.AI_FALLBACK_MODEL) {
+  if (fallbackReady(runtime)) {
     const fallback = await openAiCompatible(
       chatCompletionsUrl(runtime.AI_FALLBACK_BASE_URL),
       runtime.AI_FALLBACK_API_KEY,
@@ -155,6 +169,6 @@ export async function missingProviderSecret(settings?: RuntimeSettings): Promise
   const runtime = settings ?? (await loadRuntimeSettings());
   const provider = providerName(runtime);
   if (apiKey(runtime, provider)) return null;
-  if (runtime.AI_FALLBACK_API_KEY) return null;
+  if (fallbackReady(runtime)) return null;
   return `${provider} API key is not set`;
 }

@@ -80,7 +80,7 @@ export async function loadCatalog(): Promise<{ perks: Perk[]; source: 'local' | 
     return { perks: PERKS, source: 'local', error: error.message || "Couldn't load perks" };
   }
   if (!data || data.length === 0) {
-    return { perks: PERKS, source: 'local', error: null };
+    return { perks: [], source: 'supabase', error: null };
   }
 
   return { perks: (data as PerkRow[]).map(mapRow), source: 'supabase', error: null };

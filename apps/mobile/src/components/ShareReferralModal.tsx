@@ -137,8 +137,9 @@ export function ShareReferralModal({
 
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
-      <Pressable style={styles.scrim} onPress={onClose}>
-        <Pressable style={styles.modal} onPress={() => {}}>
+      <View style={styles.scrim}>
+        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Dismiss" />
+        <View style={styles.modal}>
           <ScrollView
             contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}
             keyboardShouldPersistTaps="handled">
@@ -204,8 +205,8 @@ export function ShareReferralModal({
               <Text style={styles.cancel}>Cancel</Text>
             </Pressable>
           </ScrollView>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }

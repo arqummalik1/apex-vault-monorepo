@@ -165,6 +165,9 @@ export default function FeedScreen() {
         <Text style={[type.caption, { color: colors.secondaryLabel }]}>{sortNew ? 'New' : 'Top'}</Text>
       </Pressable>
 
+      {!referrals.feedEnabled ? (
+        <Text style={styles.notice}>The community feed is currently disabled.</Text>
+      ) : null}
       {missing ? <Text style={styles.notice}>This post is no longer available</Text> : null}
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 
@@ -190,7 +193,7 @@ export default function FeedScreen() {
             </Pressable>
           </View>
         ) : null}
-        {!referrals.loading && visible.length === 0 ? (
+        {referrals.feedEnabled && !referrals.loading && visible.length === 0 ? (
           <View style={styles.empty}>
             <FeedEmptyArt />
             <Text style={[type.sectionTitle, { color: colors.label }]}>No posts yet</Text>
@@ -205,7 +208,7 @@ export default function FeedScreen() {
             />
           </View>
         ) : null}
-        {!referrals.loading
+        {referrals.feedEnabled && !referrals.loading
           ? visible.map((post) => (
           <View
             key={post.id}

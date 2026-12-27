@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   },
   scrim: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: undefined,
     justifyContent: 'flex-start',
     alignItems: 'flex-end',
     paddingTop: 64,

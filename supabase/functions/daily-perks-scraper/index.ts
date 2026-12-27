@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
 import {
   chatCompletionsUrl,
+  fallbackReady,
   loadAppControls,
   loadRuntimeSettings,
   type RuntimeSettings,
@@ -63,28 +64,85 @@ async function parseWithProvider(
   source: Source,
   text: string,
 ): Promise<ParsedPerk[]> {
-  const attempts: { url: string; key: string; model: string }[] = [];
-  const primaryKey = settings.AI_API_KEY || settings.GROQ_API_KEY;
-  const primaryBase = settings.AI_BASE_URL || 'https://api.groq.com/openai/v1';
-  if (primaryKey) {
-    attempts.push({ url: chatCompletionsUrl(primaryBase), key: primaryKey, model: primaryModel(settings) });
-    if (!settings.AI_FALLBACK_MODEL) {
-      attempts.push({ url: chatCompletionsUrl(primaryBase), key: primaryKey, model: fallbackModel(settings) });
+  const provider = (settings.AI_PROVIDER || 'groq').toLowerCase();
+  if (provider === 'anthropic') {
+    const anthropicKey = settings.ANTHROPIC_API_KEY || settings.AI_API_KEY;
+    if (anthropicKey) {
+      const parsed = await anthropicParse(anthropicKey, primaryModel(settings), source, text);
+      if (parsed.length > 0) return parsed;
+    }
+  } else {
+    const primaryKey =
+      provider === 'openai'
+        ? settings.OPENAI_API_KEY || settings.AI_API_KEY
+        : provider === 'openrouter'
+          ? settings.OPENROUTER_API_KEY || settings.AI_API_KEY
+          : settings.AI_API_KEY || settings.GROQ_API_KEY;
+    const primaryBase =
+      settings.AI_BASE_URL ||
+      (provider === 'openai'
+        ? 'https://api.openai.com/v1'
+        : provider === 'openrouter'
+          ? 'https://openrouter.ai/api/v1'
+          : 'https://api.groq.com/openai/v1');
+    if (primaryKey && primaryBase) {
+      const parsed = await openAiCompatibleParse(chatCompletionsUrl(primaryBase), primaryKey, primaryModel(settings), source, text);
+      if (parsed.length > 0) return parsed;
+      if (!fallbackReady(settings)) {
+        const retry = await openAiCompatibleParse(chatCompletionsUrl(primaryBase), primaryKey, fallbackModel(settings), source, text);
+        if (retry.length > 0) return retry;
+      }
     }
   }
-  if (settings.AI_FALLBACK_BASE_URL && settings.AI_FALLBACK_API_KEY && settings.AI_FALLBACK_MODEL) {
-    attempts.push({
-      url: chatCompletionsUrl(settings.AI_FALLBACK_BASE_URL),
-      key: settings.AI_FALLBACK_API_KEY,
-      model: settings.AI_FALLBACK_MODEL,
-    });
-  }
 
-  for (const attempt of attempts) {
-    const parsed = await openAiCompatibleParse(attempt.url, attempt.key, attempt.model, source, text);
+  if (fallbackReady(settings)) {
+    const parsed = await openAiCompatibleParse(
+      chatCompletionsUrl(settings.AI_FALLBACK_BASE_URL),
+      settings.AI_FALLBACK_API_KEY,
+      settings.AI_FALLBACK_MODEL,
+      source,
+      text,
+    );
     if (parsed.length > 0) return parsed;
   }
   return [];
+}
+
+async function anthropicParse(apiKey: string, model: string, source: Source, text: string): Promise<ParsedPerk[]> {
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 2000,
+        temperature: 0.1,
+        messages: [
+          {
+            role: 'user',
+            content:
+              `Extract startup credit or free-tier programs from the page text. Never invent promo codes, amounts, or URLs. If the page does not describe a live program, return {"perks":[]}. Return JSON {"perks":[{id,provider,title,summary,category,valueUsd,valueLabel,isFreeTier,zeroEquity,officialUrl,eligibility,claimSteps,tags}]}.\n\nSource: ${source.name}\nURL: ${source.url}\nCategory hint: ${source.category}\n\nPage text:\n${text}`,
+          },
+        ],
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) return [];
+    const payload = await response.json();
+    const content = payload?.content?.[0]?.text;
+    if (!content) return [];
+    const jsonStart = content.indexOf('{');
+    const jsonEnd = content.lastIndexOf('}');
+    if (jsonStart < 0 || jsonEnd < 0) return [];
+    const parsed = JSON.parse(content.slice(jsonStart, jsonEnd + 1)) as { perks?: ParsedPerk[] };
+    return parsed.perks ?? [];
+  } catch {
+    return [];
+  }
 }
 
 async function openAiCompatibleParse(
@@ -94,35 +152,40 @@ async function openAiCompatibleParse(
   source: Source,
   text: string,
 ): Promise<ParsedPerk[]> {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.1,
-      response_format: { type: 'json_object' },
-      messages: [
-        {
-          role: 'system',
-          content:
-            'Extract startup credit or free-tier programs from the page text. Never invent promo codes, amounts, or URLs. If the page does not describe a live program, return {"perks":[]}. Return JSON {"perks":[{id,provider,title,summary,category,valueUsd,valueLabel,isFreeTier,zeroEquity,officialUrl,eligibility,claimSteps,tags}]}. Use kebab-case ids. officialUrl must be the source URL unless the page names a more specific official application URL.',
-        },
-        {
-          role: 'user',
-          content: `Source: ${source.name}\nURL: ${source.url}\nCategory hint: ${source.category}\n\nPage text:\n${text}`,
-        },
-      ],
-    }),
-  });
-  if (!response.ok) return [];
-  const payload = await response.json();
-  const content = payload?.choices?.[0]?.message?.content;
-  if (!content) return [];
-  const parsed = JSON.parse(content) as { perks?: ParsedPerk[] };
-  return parsed.perks ?? [];
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.1,
+        response_format: { type: 'json_object' },
+        messages: [
+          {
+            role: 'system',
+            content:
+              'Extract startup credit or free-tier programs from the page text. Never invent promo codes, amounts, or URLs. If the page does not describe a live program, return {"perks":[]}. Return JSON {"perks":[{id,provider,title,summary,category,valueUsd,valueLabel,isFreeTier,zeroEquity,officialUrl,eligibility,claimSteps,tags}]}. Use kebab-case ids. officialUrl must be the source URL unless the page names a more specific official application URL.',
+          },
+          {
+            role: 'user',
+            content: `Source: ${source.name}\nURL: ${source.url}\nCategory hint: ${source.category}\n\nPage text:\n${text}`,
+          },
+        ],
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) return [];
+    const payload = await response.json();
+    const content = payload?.choices?.[0]?.message?.content;
+    if (!content) return [];
+    const parsed = JSON.parse(content) as { perks?: ParsedPerk[] };
+    return parsed.perks ?? [];
+  } catch {
+    return [];
+  }
 }
 
 Deno.serve(async (req) => {
@@ -164,7 +227,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    if (!(settings.AI_API_KEY || settings.GROQ_API_KEY || settings.AI_FALLBACK_API_KEY)) {
+    if (!(settings.AI_API_KEY || settings.GROQ_API_KEY || settings.OPENAI_API_KEY || settings.ANTHROPIC_API_KEY || settings.OPENROUTER_API_KEY || settings.AI_FALLBACK_API_KEY)) {
       throw new Error('AI API key is not set');
     }
 

@@ -4,6 +4,72 @@
 -- 2. Wrap auth.uid() in (select auth.uid()) and collapse overlapping permissive policies (WEB-LOW-04)
 -- 3. Index previously unindexed foreign keys (WEB-LOW-04)
 
+-- Prerequisites that previously lived only in admin_*.sql so a numbered-only
+-- apply still has is_active, app_settings, admin_app_settings, and is_apex_admin().
+alter table public.perks
+  add column if not exists is_active boolean not null default true;
+alter table public.community_referrals
+  add column if not exists is_hidden boolean not null default false;
+alter table public.referral_reports
+  add column if not exists resolved_at timestamptz;
+
+create table if not exists public.app_settings (
+  key text primary key,
+  value jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.app_settings enable row level security;
+grant select on table public.app_settings to anon, authenticated;
+insert into public.app_settings (key, value)
+values
+  ('maintenance_mode', 'false'::jsonb),
+  ('maintenance_notice', '"Apex Vault is undergoing scheduled maintenance."'::jsonb),
+  ('concierge_enabled', 'true'::jsonb),
+  ('community_feed_enabled', 'true'::jsonb),
+  ('scrape_enabled', 'true'::jsonb),
+  ('catalog_sync_status', '"Catalog is in sync with the last successful scrape."'::jsonb)
+on conflict (key) do nothing;
+
+create table if not exists public.admin_app_settings (
+  key text primary key,
+  value text,
+  is_secret boolean not null default true,
+  category text,
+  label text,
+  description text,
+  updated_at timestamptz not null default now(),
+  updated_by text
+);
+alter table public.admin_app_settings enable row level security;
+
+create or replace function public.is_apex_admin()
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = public, auth
+as $$
+declare
+  jwt_email text;
+begin
+  jwt_email := lower(btrim(coalesce(auth.jwt() ->> 'email', '')));
+  if jwt_email is distinct from 'admin@audentix.com' then
+    return false;
+  end if;
+
+  return exists (
+    select 1
+    from auth.users as u
+    where u.id = (select auth.uid())
+      and lower(btrim(coalesce(u.email, ''))) = 'admin@audentix.com'
+      and u.email_confirmed_at is not null
+  );
+end;
+$$;
+
+revoke all on function public.is_apex_admin() from public, anon;
+grant execute on function public.is_apex_admin() to authenticated, service_role;
+
 -- ---------------------------------------------------------------------------
 -- Function privileges
 -- ---------------------------------------------------------------------------
@@ -286,10 +352,20 @@ create policy "Admin delete reports"
   on public.referral_reports for delete to authenticated
   using ((select public.is_apex_admin()));
 
--- app_settings (admin only)
+-- app_settings: public product flags are readable; writes stay admin-only.
 drop policy if exists "Apex admin full access" on public.app_settings;
-create policy "Admin manage app settings"
-  on public.app_settings for all to authenticated
+drop policy if exists "Admin manage app settings" on public.app_settings;
+create policy "Read app settings"
+  on public.app_settings for select
+  using (true);
+create policy "Admin insert app settings"
+  on public.app_settings for insert to authenticated
+  with check ((select public.is_apex_admin()));
+create policy "Admin update app settings"
+  on public.app_settings for update to authenticated
   using ((select public.is_apex_admin()))
   with check ((select public.is_apex_admin()));
+create policy "Admin delete app settings"
+  on public.app_settings for delete to authenticated
+  using ((select public.is_apex_admin()));
 

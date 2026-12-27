@@ -125,6 +125,7 @@ export default function SettingsPage() {
         }
         for (const [key, cleared] of Object.entries(clearedSecrets)) {
           if (!cleared) continue;
+          if ((draftSecrets[key] ?? "").trim()) continue;
           nextSecrets[key] = false;
           delete nextDemoSecrets[key];
         }

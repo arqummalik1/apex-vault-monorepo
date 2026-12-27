@@ -20,9 +20,12 @@ function sameOrigin(left: string, right: string): boolean {
   }
 }
 
+function isReasoningModel(model: string): boolean {
+  return /^(o1|o3|o4|gpt-5)/i.test(model.trim()) || /reasoning/i.test(model);
+}
+
 function tokenLimitPayload(model: string): Record<string, number> {
-  const reasoning = /^(o1|o3|o4|gpt-5)/i.test(model.trim()) || /reasoning/i.test(model);
-  return reasoning ? { max_completion_tokens: 1 } : { max_tokens: 1 };
+  return isReasoningModel(model) ? { max_completion_tokens: 1 } : { max_tokens: 1 };
 }
 
 export async function POST(request: Request) {
@@ -90,7 +93,7 @@ export async function POST(request: Request) {
         model,
         messages: [{ role: "user", content: "ping" }],
         ...tokenLimitPayload(model),
-        temperature: 0,
+        ...(isReasoningModel(model) ? {} : { temperature: 0 }),
       }),
       signal: AbortSignal.timeout(15000),
     });
