@@ -1,0 +1,36 @@
+import { getSupabaseUrl } from "@/lib/admin";
+import { requireAdmin } from "@/lib/require-admin";
+
+export async function GET() {
+  const admin = await requireAdmin();
+  if (!admin.ok) {
+    return Response.json({ error: admin.error }, { status: admin.status });
+  }
+  if (admin.demo) {
+    return Response.json({ emails: {} });
+  }
+
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? "";
+  if (!serviceKey) {
+    return Response.json({ emails: {}, note: "Service role key not configured." });
+  }
+
+  const response = await fetch(`${getSupabaseUrl()}/auth/v1/admin/users?per_page=1000`, {
+    headers: {
+      Authorization: `Bearer ${serviceKey}`,
+      apikey: serviceKey,
+    },
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    return Response.json({ emails: {} }, { status: 200 });
+  }
+
+  const payload = (await response.json()) as { users?: Array<{ id: string; email?: string }> };
+  const emails: Record<string, string> = {};
+  for (const user of payload.users ?? []) {
+    if (user.id && user.email) emails[user.id] = user.email;
+  }
+  return Response.json({ emails });
+}

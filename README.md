@@ -1,3 +1,33 @@
-# New repo
+# Apex Vault Admin
 
-This repo was created by a Cursor cloud agent.
+Standalone admin console for the Apex Vault startup perks platform.
+
+## What it controls
+
+- Separate admin login allowlisted to `admin@audentix.com`
+- Perks catalog CRUD
+- Users, invites, and referrals
+- Community feed moderation, submissions, and reports
+- Scrape sources, run logs, and manual scraper trigger
+- AI concierge logs, push tokens, health checks, and app flags
+
+## Local setup
+
+```bash
+npm install
+npm run dev
+```
+
+If `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are unset, the login screen offers **Admin Demo Mode** with sample data.
+
+## Live backend
+
+1. Apply `supabase/admin_rls_migration.sql` on the Apex Vault Supabase project.
+2. Create a confirmed Auth user for `admin@audentix.com`.
+3. Set:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SCRAPE_CRON_SECRET` (server only)
+   - `SUPABASE_SERVICE_ROLE_KEY` (optional, server only, used to show founder emails)
+
+The scraper trigger calls `/api/admin/trigger-scrape`, which verifies the admin session and then calls the `daily-perks-scraper` Edge Function with `SCRAPE_CRON_SECRET`. The secret never ships to the browser.
