@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 
 import { BrandIcon } from '@/components/BrandIcon';
 import { useEligibility } from '@/context/EligibilityContext';
@@ -59,6 +59,7 @@ function makeStyles(colors: Palette) {
     },
     copy: {
       flex: 1,
+      minWidth: 0,
       gap: 4,
     },
     provider: {
@@ -161,6 +162,7 @@ export function PerkCard({
 }) {
   const eligibility = useEligibility();
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
   const styles = useThemedStyles(makeStyles);
   const match = eligibility.profile.completed ? evaluatePerk(perk, eligibility.profile) : null;
   const amount = match ? match.valueUsd : perk.valueUsd;
@@ -174,7 +176,7 @@ export function PerkCard({
         grouped && first && styles.first,
         grouped && last && styles.last,
         grouped && !last && styles.separator,
-        reserveFab && styles.reserveFab,
+        reserveFab && width >= 360 && styles.reserveFab,
       ]}>
       <Link href={`/perk/${perk.id}`} asChild>
         <Pressable style={styles.main} accessibilityRole="link" accessibilityLabel={`${perk.provider}, ${perk.title}`}>

@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 
-import { Chip } from '@/components/Chip';
 import { ProgressRing, StackedBar } from '@/components/charts';
+import { DiscoverFilters } from '@/components/DiscoverFilters';
+import { DiscoverSearchBar } from '@/components/DiscoverSearchBar';
 import { FloatingAiButton } from '@/components/FloatingAiButton';
 import { LiquidGlassSurface } from '@/components/LiquidGlassSurface';
 import { PerkCard, PerkCardSkeleton } from '@/components/PerkCard';
@@ -23,7 +24,7 @@ import { useTheme } from '@/theme/ThemeContext';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import type { Palette } from '@/theme/palettes';
 import { chrome, radii, spacing, type } from '@/theme/tokens';
-import { CATEGORIES, SORTS, type Category, type SortKey } from '@/types/perk';
+import { type Category, type SortKey } from '@/types/perk';
 
 function makeStyles(colors: Palette) {
   return {
@@ -101,26 +102,6 @@ function makeStyles(colors: Palette) {
       height: 4,
       borderRadius: 2,
       backgroundColor: colors.grabber,
-    },
-    search: {
-      ...type.body,
-      minHeight: 44,
-      backgroundColor: colors.surfaceRaised,
-      borderRadius: radii.pill,
-      borderWidth: 1,
-      borderColor: colors.separator,
-      color: colors.label,
-      paddingHorizontal: spacing.lg,
-      paddingRight: 76,
-    },
-    pills: {
-      gap: spacing.sm,
-      paddingRight: spacing.xl,
-    },
-    sorts: {
-      flexDirection: 'row' as const,
-      alignItems: 'center' as const,
-      gap: 6,
     },
     list: {
       gap: spacing.sm,
@@ -303,28 +284,13 @@ export default function DiscoverScreen() {
 
         <View style={styles.sheet}>
           <View style={styles.grabber} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search perks"
-            placeholderTextColor={colors.placeholder}
-            style={styles.search}
+          <DiscoverSearchBar value={query} onChangeText={setQuery} />
+          <DiscoverFilters
+            category={category}
+            sort={sort}
+            onCategoryChange={setCategory}
+            onSortChange={setSort}
           />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pills}>
-            {CATEGORIES.map((item) => (
-              <Chip key={item} label={item} active={category === item} onPress={() => setCategory(item)} />
-            ))}
-          </ScrollView>
-          <View style={styles.sorts}>
-            {SORTS.map((item) => (
-              <Chip
-                key={item}
-                label={item === 'Zero-Equity' ? 'No equity' : item === 'Highest Value' ? 'Highest' : item === 'Free Tier' ? 'Free' : item}
-                active={sort === item}
-                onPress={() => setSort(item)}
-              />
-            ))}
-          </View>
           {matched ? (
             <Pressable onPress={() => setShowAll((current) => !current)}>
               <Text style={[type.callout, { color: colors.label }]}>

@@ -14,6 +14,7 @@ import { useTheme } from '@/theme/ThemeContext';
 import { chrome, fonts } from '@/theme/tokens';
 
 const LENS_INSET = 8;
+const SPRING = { damping: 22, stiffness: 280, mass: 0.8, useNativeDriver: false } as const;
 
 const ICONS: Record<string, { idle: keyof typeof Ionicons.glyphMap; active: keyof typeof Ionicons.glyphMap }> = {
   index: { idle: 'grid-outline', active: 'grid' },
@@ -25,7 +26,7 @@ const ICONS: Record<string, { idle: keyof typeof Ionicons.glyphMap; active: keyo
 export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const hidden = useTabBarHidden();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const [width, setWidth] = useState(0);
   const [preview, setPreview] = useState(state.index);
   const [interacting, setInteracting] = useState(false);
@@ -37,11 +38,24 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
   const previewRef = useRef(state.index);
   const [lensX] = useState(() => new Animated.Value(0));
   const [lift] = useState(() => new Animated.Value(0));
+  const [stretch] = useState(() => new Animated.Value(0));
   const count = state.routes.length;
   const shown = interacting ? preview : state.index;
 
   useEffect(() => {
-    void AccessibilityInfo.isReduceMotionEnabled?.().then((value) => setReduceMotion(Boolean(value)));
+    let cancelled = false;
+    let preferenceChanged = false;
+    void AccessibilityInfo.isReduceMotionEnabled?.().then((value) => {
+      if (!cancelled && !preferenceChanged) setReduceMotion(Boolean(value));
+    });
+    const subscription = AccessibilityInfo.addEventListener?.('reduceMotionChanged', (value) => {
+      preferenceChanged = true;
+      setReduceMotion(Boolean(value));
+    });
+    return () => {
+      cancelled = true;
+      subscription?.remove?.();
+    };
   }, []);
 
   useEffect(() => {
@@ -52,29 +66,28 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
       lensX.setValue(center);
       return;
     }
-    Animated.spring(lensX, {
-      toValue: center,
-      damping: 22,
-      stiffness: 280,
-      mass: 0.8,
-      useNativeDriver: false,
-    }).start();
+    Animated.spring(lensX, { toValue: center, ...SPRING }).start();
   }, [count, interacting, lensX, reduceMotion, state.index]);
 
-  function hapticLift() {
-    void hapticImpact('light');
+  function centerFor(index: number) {
+    const slot = widthRef.current / count;
+    return slot * index + slot / 2;
   }
 
-  function hapticTick() {
-    void hapticSelection();
+  function springLens(toValue: number) {
+    if (reduceMotion) {
+      lensX.setValue(toValue);
+      return;
+    }
+    Animated.spring(lensX, { toValue, ...SPRING }).start();
   }
 
-  function commit(index: number) {
+  function commit(index: number, withHaptic: boolean) {
     const route = state.routes[index];
     if (!route) return;
     const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
     if (index !== state.index && !event.defaultPrevented) navigateToTab(route.key);
-    if (index !== state.index) void hapticImpact('light');
+    if (withHaptic && index !== state.index) void hapticImpact('light');
   }
 
   function indexForX(x: number) {
@@ -91,61 +104,67 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     const next = indexForX(x);
     previewRef.current = next;
     setPreview(next);
-    lensX.setValue(x);
+    springLens(centerFor(next));
     Animated.timing(lift, {
       toValue: 1,
       duration: reduceMotion ? 0 : 140,
       easing: Easing.out(Easing.quad),
       useNativeDriver: false,
     }).start();
-    hapticLift();
+    void hapticImpact('light');
   }
 
   function move(x: number) {
-    if (Math.abs(x - startX.current) > 8) dragged.current = true;
+    const delta = x - startX.current;
+    if (Math.abs(delta) > 8) dragged.current = true;
+    if (!dragged.current) return;
     const slot = widthRef.current / count;
     const half = slot / 2;
     lensX.setValue(Math.max(half, Math.min(widthRef.current - half, x)));
+    if (!reduceMotion) {
+      stretch.setValue(Math.max(-1, Math.min(1, delta / Math.max(slot, 1))));
+    }
     const next = indexForX(x);
     if (next !== previewRef.current) {
       previewRef.current = next;
       setPreview(next);
-      hapticTick();
+      void hapticSelection();
     }
   }
 
-  function end(x: number) {
-    const next = indexForX(x);
-    const slot = widthRef.current / count;
-    const center = slot * next + slot / 2;
-    if (reduceMotion) lensX.setValue(center);
-    else {
-      Animated.spring(lensX, {
-        toValue: center,
-        damping: 22,
-        stiffness: 280,
-        mass: 0.8,
-        useNativeDriver: false,
-      }).start();
-    }
+  function settle() {
     Animated.timing(lift, {
       toValue: 0,
       duration: reduceMotion ? 0 : 160,
       useNativeDriver: false,
     }).start();
-    setPreview(next);
+    Animated.timing(stretch, {
+      toValue: 0,
+      duration: reduceMotion ? 0 : 160,
+      useNativeDriver: false,
+    }).start();
     setInteracting(false);
+  }
+
+  function end(x: number) {
+    const next = indexForX(x);
+    springLens(centerFor(next));
+    settle();
+    setPreview(next);
     pointerCommitted.current = true;
-    commit(next);
+    commit(next, false);
+    setTimeout(() => {
+      pointerCommitted.current = false;
+    }, 80);
   }
 
   function cancel() {
-    const slot = widthRef.current / count;
-    const center = slot * state.index + slot / 2;
-    lensX.setValue(center);
+    springLens(centerFor(state.index));
     lift.setValue(0);
+    stretch.setValue(0);
     setPreview(state.index);
     setInteracting(false);
+    pointerCommitted.current = false;
   }
 
   const pan = useMemo(
@@ -169,6 +188,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
   const bottom = Math.max(insets.bottom, 10);
   const slot = width > 0 ? width / count : 0;
   const lensWidth = Math.max(0, slot - LENS_INSET * 2);
+  const lensFill = scheme === 'dark' ? 'rgba(255, 255, 255, 0.16)' : colors.lensFill;
 
   return (
     <View pointerEvents="box-none" style={[styles.dock, { bottom, paddingHorizontal: 16 }]}>
@@ -181,22 +201,35 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
             lensX.setValue((next / count) * state.index + next / count / 2);
           }}
           style={[styles.bar, Platform.OS === 'web' ? ({ touchAction: 'none' } as object) : null]}>
-          <LiquidGlassSurface radius={32} style={styles.glass} interactive>
+          <LiquidGlassSurface radius={32} style={styles.glass} interactive prominent>
             <Animated.View
               pointerEvents="none"
               style={[
                 styles.lens,
                 {
-                  backgroundColor: colors.lensFill,
+                  backgroundColor: lensFill,
+                  borderColor: colors.glassRim,
                   width: lensWidth,
                   height: 48,
                   borderRadius: 24,
                   transform: [
                     { translateX: Animated.subtract(lensX, lensWidth / 2) },
                     {
-                      scale: lift.interpolate({
+                      scaleX: Animated.add(
+                        lift.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [1, reduceMotion ? 1 : 1.08],
+                        }),
+                        stretch.interpolate({
+                          inputRange: [-1, 0, 1],
+                          outputRange: reduceMotion ? [0, 0, 0] : [0.08, 0, 0.08],
+                        }),
+                      ),
+                    },
+                    {
+                      scaleY: lift.interpolate({
                         inputRange: [0, 1],
-                        outputRange: [1, reduceMotion ? 1 : 1.06],
+                        outputRange: [1, reduceMotion ? 1 : 1.04],
                       }),
                     },
                   ],
@@ -219,14 +252,14 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
                         pointerCommitted.current = false;
                         return;
                       }
-                      commit(index);
+                      commit(index, true);
                     }}
-                    onAccessibilityTap={() => commit(index)}
+                    onAccessibilityTap={() => commit(index, true)}
                     style={styles.item}>
                     <Ionicons
                       name={selected ? icons.active : icons.idle}
                       size={24}
-                      color={selected ? colors.label : colors.inkMuted}
+                      color={selected ? colors.label : colors.secondaryLabel}
                     />
                     <Text
                       numberOfLines={1}
@@ -235,7 +268,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
                       style={[
                         styles.label,
                         {
-                          color: selected ? colors.label : colors.inkMuted,
+                          color: selected ? colors.label : colors.secondaryLabel,
                           fontFamily: selected ? fonts.sansSemibold : fonts.sansMedium,
                         },
                       ]}>
@@ -269,6 +302,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: LENS_INSET,
     left: 0,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   row: {
     flex: 1,
