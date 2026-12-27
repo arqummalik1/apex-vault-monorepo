@@ -12,11 +12,12 @@ import {
   type LayoutRectangle,
   type ViewInstance,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LiquidGlassSurface } from '@/components/LiquidGlassSurface';
 import { hapticImpact } from '@/lib/haptics';
 import { useTheme } from '@/theme/ThemeContext';
-import { type } from '@/theme/tokens';
+import { tabBarReserved, type } from '@/theme/tokens';
 
 export type FilterPopUpOption<T extends string> = {
   value: T;
@@ -53,7 +54,9 @@ export function FilterPopUp<T extends string>({
   onReset?: () => void;
 }) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const bottomClearance = tabBarReserved(insets.bottom) + 8;
   const triggerRef = useRef<ViewInstance>(null);
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
@@ -83,7 +86,7 @@ export function FilterPopUp<T extends string>({
 
   const menuWidth = Math.min(Math.max(anchor?.width ?? 180, 196), windowWidth - SCREEN_PAD * 2);
   const estimatedHeight = (options.length + (showReset ? 1 : 0)) * ROW_HEIGHT + 16;
-  const menuHeight = Math.min(estimatedHeight, windowHeight - SCREEN_PAD * 2);
+  const menuHeight = Math.min(estimatedHeight, windowHeight - SCREEN_PAD - bottomClearance);
 
   let menuLeft = SCREEN_PAD;
   let menuTop = SCREEN_PAD;
@@ -92,7 +95,8 @@ export function FilterPopUp<T extends string>({
     menuLeft = Math.max(SCREEN_PAD, Math.min(menuLeft, windowWidth - menuWidth - SCREEN_PAD));
     const below = anchor.y + anchor.height + MENU_GAP;
     const above = anchor.y - MENU_GAP - menuHeight;
-    menuTop = below + menuHeight <= windowHeight - SCREEN_PAD ? below : Math.max(SCREEN_PAD, above);
+    menuTop =
+      below + menuHeight <= windowHeight - bottomClearance ? below : Math.max(SCREEN_PAD, above);
   }
 
   return (

@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 
 import { FilterPopUp } from '@/components/FilterPopUp';
 import { CATEGORIES, SORTS, type Category, type SortKey } from '@/types/perk';
@@ -35,30 +35,36 @@ export function DiscoverFilters({
   onCategoryChange: (category: Category) => void;
   onSortChange: (sort: SortKey) => void;
 }) {
+  const { width } = useWindowDimensions();
+  const pillMax = width >= 700 ? 240 : undefined;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <FilterPopUp
-        value={category}
-        defaultValue="All"
-        options={CATEGORY_OPTIONS}
-        displayLabel={categoryLabel(category)}
-        accessibilityLabel={`Perk type, ${categoryLabel(category)}`}
-        resetLabel="Reset category"
-        onChange={onCategoryChange}
-        onReset={() => onCategoryChange('All')}
-      />
-      <FilterPopUp
-        value={sort}
-        defaultValue="Highest Value"
-        options={SORT_OPTIONS}
-        displayLabel={sortLabel(sort)}
-        leadingIcon="swap-vertical"
-        accessibilityLabel={`Sort, ${sortLabel(sort)}`}
-        align="right"
-        resetLabel="Reset sort"
-        onChange={onSortChange}
-        onReset={() => onSortChange('Highest Value')}
-      />
+      <View style={{ flex: 1, maxWidth: pillMax }}>
+        <FilterPopUp
+          value={category}
+          defaultValue="All"
+          options={CATEGORY_OPTIONS}
+          displayLabel={categoryLabel(category)}
+          accessibilityLabel={`Perk type, ${categoryLabel(category)}`}
+          resetLabel="Reset category"
+          onChange={onCategoryChange}
+          onReset={() => onCategoryChange('All')}
+        />
+      </View>
+      <View style={{ flex: 1, maxWidth: pillMax }}>
+        <FilterPopUp
+          value={sort}
+          defaultValue="Highest Value"
+          options={SORT_OPTIONS}
+          displayLabel={sortLabel(sort)}
+          leadingIcon="swap-vertical"
+          accessibilityLabel={`Sort, ${sortLabel(sort)}`}
+          align="right"
+          resetLabel="Reset sort"
+          onChange={onSortChange}
+          onReset={() => onSortChange('Highest Value')}
+        />
+      </View>
     </View>
   );
 }

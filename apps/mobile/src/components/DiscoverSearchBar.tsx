@@ -1,6 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  Platform,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+  useWindowDimensions,
+  type TextInputInstance,
+} from 'react-native';
 
 import { LiquidGlassSurface } from '@/components/LiquidGlassSurface';
 import { hapticImpact } from '@/lib/haptics';
@@ -15,7 +25,9 @@ export function DiscoverSearchBar({
   onChangeText: (value: string) => void;
 }) {
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
   const inputRef = useRef<TextInputInstance>(null);
+  const fabClearance = width < 400 ? 64 : 0;
   const [focused, setFocused] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [scale] = useState(() => new Animated.Value(1));
@@ -50,7 +62,7 @@ export function DiscoverSearchBar({
   }
 
   return (
-    <Animated.View style={{ transform: [{ scale }] }}>
+    <Animated.View style={{ transform: [{ scale }], marginRight: fabClearance }}>
       <Pressable
         onPress={() => inputRef.current?.focus()}
         onPressIn={() => springTo(0.985, focused ? 1 : 0.45)}
@@ -98,7 +110,11 @@ export function DiscoverSearchBar({
                 setFocused(false);
                 springTo(1, 0);
               }}
-              style={[styles.input, { color: colors.label }]}
+              style={[
+                styles.input,
+                { color: colors.label },
+                Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as object) : null,
+              ]}
             />
             {value.length > 0 ? (
               <Pressable
