@@ -20,6 +20,7 @@ import { useState } from "react";
 import { DEMO_COOKIE, isSupabaseConfigured } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/client";
 import { useAdmin } from "@/components/admin-provider";
+import { BrandLogo } from "@/components/brand-logo";
 import { useTheme } from "@/components/theme";
 import { Badge } from "@/components/ui";
 
@@ -79,8 +80,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-[var(--border)] bg-[var(--surface)] lg:flex">
         <div className="px-5 py-5">
-          <p className="text-sm font-semibold tracking-tight text-[var(--accent)]">Founderloot</p>
-          <p className="text-xs text-[var(--muted)]">Admin console</p>
+          <BrandLogo />
+          <p className="mt-1 text-xs text-[var(--muted)]">Admin console</p>
         </div>
         {nav}
         <div className="space-y-2 border-t border-[var(--border)] p-3">
@@ -107,7 +108,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <div className="lg:pl-60">
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3 lg:hidden">
           <div>
-            <p className="text-sm font-semibold">Founderloot Admin</p>
+            <BrandLogo />
             {mode === "demo" ? <p className="text-[11px] text-[var(--muted)]">Demo Preview — sample data</p> : null}
           </div>
           <button

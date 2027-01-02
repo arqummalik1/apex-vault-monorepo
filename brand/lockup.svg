@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320">
+  
+        <text x="48" y="210" font-family="'Geist', 'Inter', sans-serif" font-size="144" font-weight="600" letter-spacing="-5.2" fill="#0B0C0F">founderl</text>
+        <g transform="translate(534, 48) scale(0.242)">
+          <path d="M 186 512 A 162 162 0 1 0 510 512 A 162 162 0 1 0 186 512 Z M 256 512 A 92 92 0 1 1 440 512 A 92 92 0 1 1 256 512 Z" fill="#0B0C0F" fill-rule="evenodd"/>
+          <path d="M 514 512 A 162 162 0 1 0 838 512 A 162 162 0 1 0 514 512 Z M 584 512 A 92 92 0 1 1 768 512 A 92 92 0 1 1 584 512 Z" fill="#0B0C0F" fill-rule="evenodd"/>
+          <path d="M 332 482 A 52 52 0 1 0 436 482 A 52 52 0 1 0 332 482 Z" fill="#0B0C0F"/>
+          <path d="M 660 482 A 52 52 0 1 0 764 482 A 52 52 0 1 0 660 482 Z" fill="#0B0C0F"/>
+        </g>
+        <text x="746" y="210" font-family="'Geist', 'Inter', sans-serif" font-size="144" font-weight="600" letter-spacing="-5.2" fill="#0B0C0F">t</text>
+      
+</svg>

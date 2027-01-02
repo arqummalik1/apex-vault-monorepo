@@ -72,10 +72,22 @@ export function FeedEmptyArt() {
 export function ApexMark({ size = 22, color }: { size?: number; color?: string }) {
   const { colors } = useTheme();
   const ink = color ?? colors.label;
+  const height = size;
+  const width = Math.round(size * (652 / 324));
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path d="M12 3 L21 20 H3 Z" fill="none" stroke={ink} strokeWidth={1.7} strokeLinejoin="round" />
-      <Path d="M12 9 L16.5 18 H7.5 Z" fill={ink} />
+    <Svg width={width} height={height} viewBox="186 350 652 324">
+      <Path
+        d="M 186 512 A 162 162 0 1 0 510 512 A 162 162 0 1 0 186 512 Z M 256 512 A 92 92 0 1 1 440 512 A 92 92 0 1 1 256 512 Z"
+        fill={ink}
+        fillRule="evenodd"
+      />
+      <Path
+        d="M 514 512 A 162 162 0 1 0 838 512 A 162 162 0 1 0 514 512 Z M 584 512 A 92 92 0 1 1 768 512 A 92 92 0 1 1 584 512 Z"
+        fill={ink}
+        fillRule="evenodd"
+      />
+      <Path d="M 332 482 A 52 52 0 1 0 436 482 A 52 52 0 1 0 332 482 Z" fill={ink} />
+      <Path d="M 660 482 A 52 52 0 1 0 764 482 A 52 52 0 1 0 660 482 Z" fill={ink} />
     </Svg>
   );
 }
