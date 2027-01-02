@@ -39,9 +39,7 @@ export function createInviteCode(): string {
   return `APEX-${suffix}`;
 }
 
-export function inviteLink(code: string): string {
-  return `https://apexvault.app/i/${code}`;
-}
+export { inviteLink } from '@/lib/webOrigin';
 
 export function tierForCount(count: number): UnlockedTier {
   if (count >= 10) return 'black';

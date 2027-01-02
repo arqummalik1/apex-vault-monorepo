@@ -15,10 +15,10 @@ export function SkyClouds() {
   );
 }
 
-export function VaultEmptyArt() {
+export function VaultEmptyArt({ width = 160, height = 120 }: { width?: number; height?: number }) {
   const { colors } = useTheme();
   return (
-    <Svg width={160} height={120} viewBox="0 0 160 120">
+    <Svg width={width} height={height} viewBox="0 0 160 120">
       <Ellipse cx="80" cy="104" rx="52" ry="8" fill={colors.skySoft} />
       <Rect x="28" y="48" width="104" height="48" rx="14" fill={colors.skySoft} stroke={colors.label} strokeWidth={1.7} />
       <Path d="M40 48 V38 a12 12 0 0 1 12 -12 h56 a12 12 0 0 1 12 12 v10" fill={colors.accentSoft} stroke={colors.label} strokeWidth={1.7} />

@@ -32,9 +32,9 @@ export async function PUT(request: Request) {
     return Response.json({ error: admin.error }, { status: admin.status });
   }
 
-  let body: { values?: Record<string, string> };
+  let body: { values?: Record<string, string>; clearSecrets?: string[] };
   try {
-    body = (await request.json()) as { values?: Record<string, string> };
+    body = (await request.json()) as { values?: Record<string, string>; clearSecrets?: string[] };
   } catch {
     return Response.json({ error: "Invalid settings payload." }, { status: 400 });
   }
@@ -44,7 +44,7 @@ export async function PUT(request: Request) {
   }
 
   try {
-    const settings = await saveLiveSettings(body.values ?? {}, admin.email);
+    const settings = await saveLiveSettings(body.values ?? {}, admin.email, body.clearSecrets ?? []);
     return Response.json({ ok: true, settings });
   } catch (error) {
     return Response.json(

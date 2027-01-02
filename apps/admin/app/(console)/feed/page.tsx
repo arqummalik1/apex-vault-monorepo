@@ -43,10 +43,12 @@ export default function FeedPage() {
             <Input placeholder="Search posts" value={query} onChange={(event) => setQuery(event.target.value)} />
           </div>
           <div className="space-y-3">
+            {posts.length === 0 ? (
+              <EmptyState title="No feed posts" body="Community posts appear here after founders share a code or link." />
+            ) : null}
             {posts.map((post) => {
-              const votes = data.referral_votes.filter((vote) => vote.referral_id === post.id);
-              const good = votes.filter((vote) => vote.vote === 1).length + post.seed_upvote_count + post.upvote_count;
-              const bad = votes.filter((vote) => vote.vote === -1).length + post.seed_downvote_count + post.downvote_count;
+              const good = post.seed_upvote_count + post.upvote_count;
+              const bad = post.seed_downvote_count + post.downvote_count;
               return (
                 <article key={post.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
                   <div className="flex items-start justify-between gap-3">
@@ -76,7 +78,12 @@ export default function FeedPage() {
                     <Button variant="secondary" onClick={() => setEditing(post)}>
                       Edit
                     </Button>
-                    <Button variant="secondary" onClick={() => void saveFeedPost({ ...post, is_hidden: !post.is_hidden })}>
+                      <Button
+                        variant="secondary"
+                        onClick={() => {
+                          void saveFeedPost({ ...post, is_hidden: !post.is_hidden }).catch(() => {});
+                        }}
+                      >
                       {post.is_hidden ? "Restore" : "Hide"}
                     </Button>
                     <Button variant="danger" onClick={() => setDeleting(post)}>
@@ -92,6 +99,9 @@ export default function FeedPage() {
 
       {tab === "submissions" ? (
         <div className="space-y-3">
+          {data.perk_submissions.length === 0 ? (
+            <EmptyState title="No submissions" body="Founder perk submissions will land in this queue." />
+          ) : null}
           {data.perk_submissions.map((row) => (
             <article key={row.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
               <div className="flex items-start justify-between gap-3">
@@ -110,8 +120,8 @@ export default function FeedPage() {
               </div>
               {row.status === "pending" ? (
                 <div className="mt-3 flex gap-2">
-                  <Button onClick={() => void reviewSubmission(row, "approved")}>Approve and publish</Button>
-                  <Button variant="secondary" onClick={() => void reviewSubmission(row, "rejected")}>
+                  <Button onClick={() => void reviewSubmission(row, "approved").catch(() => {})}>Approve and publish</Button>
+                  <Button variant="secondary" onClick={() => void reviewSubmission(row, "rejected").catch(() => {})}>
                     Reject
                   </Button>
                 </div>
@@ -123,6 +133,9 @@ export default function FeedPage() {
 
       {tab === "reports" ? (
         <div className="space-y-3">
+          {data.referral_reports.length === 0 ? (
+            <EmptyState title="No abuse reports" body="Reported community posts will show up here for review." />
+          ) : null}
           {data.referral_reports.map((report) => {
             const post = data.community_referrals.find((item) => item.id === report.referral_id);
             return (
@@ -138,10 +151,10 @@ export default function FeedPage() {
                 </div>
                 {!report.resolved_at ? (
                   <div className="mt-3 flex gap-2">
-                    <Button variant="secondary" onClick={() => void resolveReport(report.id, false)}>
+                    <Button variant="secondary" onClick={() => void resolveReport(report.id, false).catch(() => {})}>
                       Resolve
                     </Button>
-                    <Button variant="danger" onClick={() => void resolveReport(report.id, true)}>
+                    <Button variant="danger" onClick={() => void resolveReport(report.id, true).catch(() => {})}>
                       Resolve and hide post
                     </Button>
                   </div>
@@ -192,6 +205,8 @@ function FeedDrawer({
   const [headline, setHeadline] = useState(post?.headline ?? "");
   const [note, setNote] = useState(post?.note ?? "");
   const [category, setCategory] = useState<FeedCategory>(post?.category ?? "Other");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!post) return;
@@ -209,13 +224,29 @@ function FeedDrawer({
       onClose={onClose}
       footer={
         <div className="flex justify-end">
-          <Button onClick={() => void onSave({ ...post, headline, note, category }).then(onClose)}>Save post</Button>
+          <Button
+            disabled={saving}
+            onClick={() => {
+              if (!headline.trim()) {
+                setError("Headline is required.");
+                return;
+              }
+              setSaving(true);
+              setError("");
+              void onSave({ ...post, headline: headline.trim(), note, category })
+                .then(onClose)
+                .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not save post."))
+                .finally(() => setSaving(false));
+            }}
+          >
+            {saving ? "Saving…" : "Save post"}
+          </Button>
         </div>
       }
     >
       <div className="space-y-3" key={post.id}>
-        <Field label="Headline">
-          <Input defaultValue={post.headline} onChange={(event) => setHeadline(event.target.value)} />
+        <Field label="Headline" error={error}>
+          <Input value={headline} onChange={(event) => setHeadline(event.target.value)} />
         </Field>
         <Field label="Category">
           <Select defaultValue={post.category} onChange={(event) => setCategory(event.target.value as FeedCategory)}>

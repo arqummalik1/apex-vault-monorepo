@@ -37,24 +37,42 @@ export async function loadPublicSettings(): Promise<SettingRecord[]> {
   return toPublicRecords(values, meta);
 }
 
+export const CLEAR_SECRET = "__CLEAR__";
+
 export async function saveLiveSettings(
   incoming: Record<string, string>,
   updatedBy: string,
+  clearSecrets: string[] = [],
 ): Promise<SettingRecord[]> {
   const { values } = await loadLiveSettingValues();
   const supabase = await createClient();
   const now = new Date().toISOString();
-  const rows = SETTING_DEFINITIONS.map((definition) => {
+  const clear = new Set(clearSecrets);
+  const rows = [];
+
+  for (const definition of SETTING_DEFINITIONS) {
+    const previous = values[definition.key] ?? definition.defaultValue;
     const next = incoming[definition.key];
-    let value = values[definition.key] ?? definition.defaultValue;
-    if (typeof next === "string") {
+    let value = previous;
+    let changed = false;
+
+    if (definition.isSecret && (clear.has(definition.key) || next === CLEAR_SECRET)) {
+      value = "";
+      changed = previous.trim() !== "";
+    } else if (typeof next === "string") {
       if (definition.isSecret) {
-        if (next.trim() && !isMaskedPlaceholder(next)) value = next.trim();
-      } else {
+        if (next.trim() && !isMaskedPlaceholder(next) && next !== CLEAR_SECRET) {
+          value = next.trim();
+          changed = value !== previous;
+        }
+      } else if (next !== previous) {
         value = next;
+        changed = true;
       }
     }
-    return {
+
+    if (!changed) continue;
+    rows.push({
       key: definition.key,
       value: value.trim() ? value : null,
       is_secret: definition.isSecret,
@@ -63,11 +81,13 @@ export async function saveLiveSettings(
       description: definition.description,
       updated_at: now,
       updated_by: updatedBy,
-    };
-  });
+    });
+  }
 
-  const { error } = await supabase.from("admin_app_settings").upsert(rows, { onConflict: "key" });
-  if (error) throw new Error(error.message);
+  if (rows.length > 0) {
+    const { error } = await supabase.from("admin_app_settings").upsert(rows, { onConflict: "key" });
+    if (error) throw new Error(error.message);
+  }
   return loadPublicSettings();
 }
 

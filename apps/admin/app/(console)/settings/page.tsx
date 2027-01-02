@@ -41,6 +41,7 @@ export default function SettingsPage() {
   const [primaryResult, setPrimaryResult] = useState<TestResult>(null);
   const [fallbackResult, setFallbackResult] = useState<TestResult>(null);
   const [generatedSecret, setGeneratedSecret] = useState<string | null>(null);
+  const [clearedSecrets, setClearedSecrets] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     void load();
@@ -93,7 +94,7 @@ export default function SettingsPage() {
     }
   }
 
-  const preset = (values.AI_PROVIDER || "groq") as AiPresetId;
+  const preset = (values.AI_PROVIDER in AI_PRESETS ? values.AI_PROVIDER : "custom") as AiPresetId;
 
   function update(key: string, value: string) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -122,18 +123,30 @@ export default function SettingsPage() {
             nextDemoSecrets[key] = value.trim();
           }
         }
+        for (const [key, cleared] of Object.entries(clearedSecrets)) {
+          if (!cleared) continue;
+          if ((draftSecrets[key] ?? "").trim()) continue;
+          nextSecrets[key] = false;
+          delete nextDemoSecrets[key];
+        }
         persistDemoSettings(stripSecretValues(values), nextSecrets, nextDemoSecrets);
         setSavedSecrets(nextSecrets);
         setDemoSecrets(nextDemoSecrets);
         setMaskedSecrets(maskSavedSecrets(nextDemoSecrets, nextSecrets));
         setDraftSecrets({});
+        setClearedSecrets({});
         setGeneratedSecret(null);
         push("Settings saved in Demo Mode");
       } else {
         const response = await fetch("/api/admin/settings", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ values: payload }),
+          body: JSON.stringify({
+            values: payload,
+            clearSecrets: Object.entries(clearedSecrets)
+              .filter(([key, cleared]) => cleared && !(draftSecrets[key] ?? "").trim())
+              .map(([key]) => key),
+          }),
         });
         const result = (await response.json()) as { error?: string; settings?: SettingRecord[] };
         if (!response.ok) throw new Error(result.error || "Could not save settings");
@@ -148,6 +161,7 @@ export default function SettingsPage() {
         setSavedSecrets(secrets);
         setMaskedSecrets(masks);
         setDraftSecrets({});
+        setClearedSecrets({});
         setGeneratedSecret(null);
         push("Settings saved");
       }
@@ -234,7 +248,7 @@ export default function SettingsPage() {
   if (loading) return <p className="text-sm text-[var(--muted)]">Loading settings…</p>;
 
   return (
-    <div>
+    <div className="pb-24">
       <PageHeader
         title="Settings & API Keys"
         description="Manage Groq and OpenAI-compatible providers, backend secrets, and mobile OAuth config from one place."
@@ -287,6 +301,11 @@ export default function SettingsPage() {
             reveal={Boolean(reveal.AI_API_KEY)}
             onReveal={() => setReveal((current) => ({ ...current, AI_API_KEY: !current.AI_API_KEY }))}
             onChange={(value) => setDraftSecrets((current) => ({ ...current, AI_API_KEY: value }))}
+            cleared={Boolean(clearedSecrets.AI_API_KEY)}
+            onClear={() => {
+              setClearedSecrets((current) => ({ ...current, AI_API_KEY: true }));
+              setDraftSecrets((current) => ({ ...current, AI_API_KEY: "" }));
+            }}
           />
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -314,6 +333,11 @@ export default function SettingsPage() {
               reveal={Boolean(reveal.AI_FALLBACK_API_KEY)}
               onReveal={() => setReveal((current) => ({ ...current, AI_FALLBACK_API_KEY: !current.AI_FALLBACK_API_KEY }))}
               onChange={(value) => setDraftSecrets((current) => ({ ...current, AI_FALLBACK_API_KEY: value }))}
+              cleared={Boolean(clearedSecrets.AI_FALLBACK_API_KEY)}
+              onClear={() => {
+                setClearedSecrets((current) => ({ ...current, AI_FALLBACK_API_KEY: true }));
+                setDraftSecrets((current) => ({ ...current, AI_FALLBACK_API_KEY: "" }));
+              }}
             />
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -348,6 +372,11 @@ export default function SettingsPage() {
             reveal={Boolean(reveal.SUPABASE_SERVICE_ROLE_KEY)}
             onReveal={() => setReveal((current) => ({ ...current, SUPABASE_SERVICE_ROLE_KEY: !current.SUPABASE_SERVICE_ROLE_KEY }))}
             onChange={(value) => setDraftSecrets((current) => ({ ...current, SUPABASE_SERVICE_ROLE_KEY: value }))}
+            cleared={Boolean(clearedSecrets.SUPABASE_SERVICE_ROLE_KEY)}
+            onClear={() => {
+              setClearedSecrets((current) => ({ ...current, SUPABASE_SERVICE_ROLE_KEY: true }));
+              setDraftSecrets((current) => ({ ...current, SUPABASE_SERVICE_ROLE_KEY: "" }));
+            }}
           />
           <SecretField
             label="SCRAPE_CRON_SECRET"
@@ -357,6 +386,11 @@ export default function SettingsPage() {
             reveal={Boolean(reveal.SCRAPE_CRON_SECRET)}
             onReveal={() => setReveal((current) => ({ ...current, SCRAPE_CRON_SECRET: !current.SCRAPE_CRON_SECRET }))}
             onChange={(value) => setDraftSecrets((current) => ({ ...current, SCRAPE_CRON_SECRET: value }))}
+            cleared={Boolean(clearedSecrets.SCRAPE_CRON_SECRET)}
+            onClear={() => {
+              setClearedSecrets((current) => ({ ...current, SCRAPE_CRON_SECRET: true }));
+              setDraftSecrets((current) => ({ ...current, SCRAPE_CRON_SECRET: "" }));
+            }}
           />
           <Field label="EXPO_PUBLIC_SUPABASE_URL">
             <Input value={values.EXPO_PUBLIC_SUPABASE_URL} onChange={(event) => update("EXPO_PUBLIC_SUPABASE_URL", event.target.value)} />
@@ -372,8 +406,10 @@ export default function SettingsPage() {
           <Button
             variant="secondary"
             onClick={() => {
-              void navigator.clipboard.writeText(expoSnippet);
-              push("Copied Expo .env snippet");
+              void navigator.clipboard
+                .writeText(expoSnippet)
+                .then(() => push("Copied Expo .env snippet"))
+                .catch(() => push("Could not copy the Expo snippet.", "error"));
             }}
           >
             <Copy className="size-4" />
@@ -415,6 +451,15 @@ export default function SettingsPage() {
           <ChecklistItem done={Boolean(values.OAUTH_REDIRECT_URLS.trim())} label="Redirect URLs documented" />
         </ul>
       </section>
+
+      <div className="fixed right-0 bottom-0 left-0 z-20 border-t border-[var(--border)] bg-[var(--surface)]/95 px-4 py-3 backdrop-blur lg:left-60">
+        <div className="flex justify-end">
+          <Button onClick={() => void save()} disabled={saving}>
+            <KeyRound className="size-4" />
+            {saving ? "Saving…" : "Save settings"}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -427,6 +472,8 @@ function SecretField({
   reveal,
   onReveal,
   onChange,
+  cleared,
+  onClear,
 }: {
   label: string;
   saved?: boolean;
@@ -435,6 +482,8 @@ function SecretField({
   reveal: boolean;
   onReveal: () => void;
   onChange: (value: string) => void;
+  cleared?: boolean;
+  onClear?: () => void;
 }) {
   return (
     <Field label={label}>
@@ -442,17 +491,33 @@ function SecretField({
         <Input
           type={reveal ? "text" : "password"}
           value={value}
-          placeholder={saved ? masked || "••••••••" : "Paste a new value to save"}
+          placeholder={cleared ? "Secret will be cleared on save" : saved ? masked || "••••••••" : "Paste a new value to save"}
           onChange={(event) => onChange(event.target.value)}
           autoComplete="off"
         />
-        <Button variant="secondary" onClick={onReveal} className="px-2">
-          {reveal ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-        </Button>
+          <Button
+            variant="secondary"
+            onClick={onReveal}
+            className="px-2"
+            aria-label={reveal ? `Hide ${label}` : `Show ${label}`}
+          >
+            {reveal ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+          </Button>
       </div>
-      <p className="text-xs text-[var(--muted)]">
-        {saved ? "Saved. Leave blank to keep the current secret, or type a replacement." : "Not saved yet."}
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-[var(--muted)]">
+          {cleared
+            ? "This secret will be removed when you save."
+            : saved
+              ? "Saved. Leave blank to keep the current secret, or type a replacement."
+              : "Not saved yet."}
+        </p>
+        {saved && !cleared && onClear ? (
+          <button type="button" className="text-xs text-red-600 underline" onClick={onClear}>
+            Clear secret
+          </button>
+        ) : null}
+      </div>
     </Field>
   );
 }

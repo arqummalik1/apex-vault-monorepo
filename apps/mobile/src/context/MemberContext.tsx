@@ -1,4 +1,3 @@
-import * as Notifications from 'expo-notifications';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
@@ -24,7 +23,7 @@ type MemberState = {
   ready: boolean;
   trustedContributor: boolean;
   isTrustedAuthor: (authorLabel: string) => boolean;
-  captureInvite: (code: string) => Promise<void>;
+  captureInvite: (code: string) => Promise<boolean>;
   applyContributorVote: (authorLabel: string, previous: VoteValue | undefined, next: VoteValue | undefined) => Promise<void>;
   recordDemoInvite: () => Promise<void>;
   claimMilestone: (count: number) => Promise<string | null>;
@@ -79,14 +78,15 @@ export function MemberProvider({ children }: { children: ReactNode }) {
         return (profile.authorKarma[authorLabel] ?? 0) >= TRUSTED_CONTRIBUTOR_KARMA;
       },
       captureInvite: async (code) => {
-        if (!ready) return;
+        if (!ready) return false;
         const normalized = code.trim().toUpperCase();
-        if (!normalized.startsWith('APEX-') || normalized === profile.inviteCode) return;
+        if (!normalized.startsWith('APEX-') || normalized === profile.inviteCode) return false;
         await persist({
           ...profile,
           pendingInviteCode: normalized,
           referredBy: profile.referredBy ?? normalized,
         });
+        return true;
       },
       applyContributorVote: async (authorLabel, previous, next) => {
         const delta = voteScore(next) - voteScore(previous);
@@ -112,11 +112,12 @@ export function MemberProvider({ children }: { children: ReactNode }) {
       enablePush: async () => {
         if (profile.referralCount < 1) return 'Invite 1 founder to enable Instant Push Alerts.';
         try {
-          const permission = await Notifications.requestPermissionsAsync();
-          if (permission.status !== 'granted' && Platform.OS !== 'web') {
-            return 'Notifications permission was not granted.';
-          }
           if (Platform.OS !== 'web') {
+            const Notifications = await import('expo-notifications');
+            const permission = await Notifications.requestPermissionsAsync();
+            if (permission.status !== 'granted') {
+              return 'Notifications permission was not granted.';
+            }
             const token = await Notifications.getExpoPushTokenAsync();
             await registerPushToken(token.data, Platform.OS);
           }

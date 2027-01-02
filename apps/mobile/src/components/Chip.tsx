@@ -7,8 +7,9 @@ import { radii, type } from '@/theme/tokens';
 function makeStyles(colors: Palette) {
   return {
     chip: {
-      height: 36,
-      minHeight: 36,
+      minHeight: 44,
+      minWidth: 44,
+      height: 44,
       justifyContent: 'center' as const,
       alignItems: 'center' as const,
       borderRadius: radii.pill,
@@ -44,7 +45,7 @@ export function Chip({
   return (
     <Pressable
       onPress={onPress}
-      hitSlop={4}
+      hitSlop={6}
       style={({ pressed }) => [styles.chip, active && styles.chipOn, pressed && { opacity: 0.8, transform: [{ scale: 0.98 }] }]}>
       <Text style={[styles.label, active && styles.labelOn]}>{label}</Text>
     </Pressable>

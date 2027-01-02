@@ -13,7 +13,7 @@ function makeStyles(colors: Palette) {
   return {
     scrim: {
       flex: 1,
-      backgroundColor: 'rgba(0,0,0,0.36)',
+      backgroundColor: colors.scrim,
       justifyContent: 'flex-end' as const,
     },
     sheet: {
@@ -101,6 +101,7 @@ export function SignInSheet({
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onGuest}>
       <View style={styles.scrim}>
+        <Pressable style={{ flex: 1 }} onPress={onGuest} accessibilityLabel="Dismiss" />
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
           <View style={styles.grabber} />
           <View style={styles.header}>

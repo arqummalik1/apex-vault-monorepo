@@ -15,6 +15,7 @@ type CatalogState = {
   perks: Perk[];
   source: 'local' | 'supabase';
   loading: boolean;
+  error: string | null;
   refresh: () => Promise<void>;
   getPerk: (id: string) => Perk | undefined;
 };
@@ -68,6 +69,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [perks, setPerks] = useState<Perk[]>(PERKS);
   const [source, setSource] = useState<'local' | 'supabase'>('local');
   const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
   const [entries, setEntries] = useState<VaultEntry[]>([]);
   const [vaultReady, setVaultReady] = useState(false);
   const [submissions, setSubmissions] = useState<PerkSubmission[]>([]);
@@ -77,6 +79,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     const result = await loadCatalog();
     setPerks(result.perks);
     setSource(result.source);
+    setCatalogError(result.error);
     setCatalogLoading(false);
 
     const supabase = getSupabase();
@@ -120,6 +123,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       if (cancelled) return;
       setPerks(result.perks);
       setSource(result.source);
+      setCatalogError(result.error);
       setCatalogLoading(false);
 
       const supabase = getSupabase();
@@ -252,10 +256,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
       perks,
       source,
       loading: catalogLoading,
+      error: catalogError,
       refresh,
       getPerk: (id) => perks.find((perk) => perk.id === id),
     }),
-    [catalogLoading, perks, refresh, source],
+    [catalogError, catalogLoading, perks, refresh, source],
   );
 
   const radar = useMemo<RadarState>(

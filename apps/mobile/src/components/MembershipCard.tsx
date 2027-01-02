@@ -28,18 +28,18 @@ export function MembershipCard({
         borderRadius: 24,
         overflow: 'hidden',
         backgroundColor: membership.fill,
-        minHeight: 188,
+        minHeight: 164,
         borderWidth: 1,
         borderColor: membership.rim,
       }}>
       <LinearGradient colors={[membership.raised, membership.fill]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }}>
         <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: membership.rim }} />
-        <Svg pointerEvents="none" width="100%" height={188} viewBox="0 0 320 188" style={{ position: 'absolute' }}>
+        <Svg pointerEvents="none" width="100%" height={164} viewBox="0 0 320 188" style={{ position: 'absolute' }}>
           <Path d="M-20 48 H340 M-20 96 H340 M-20 144 H340" stroke={membership.line} strokeWidth={1} />
           <Path d="M56 -10 V200 M128 -10 V200 M200 -10 V200 M272 -10 V200" stroke={membership.line} strokeWidth={1} />
-          <Path d="M-10 188 L188 -10 M48 198 L248 -10 M128 198 L328 -10" stroke="rgba(255,255,255,0.045)" strokeWidth={1} />
+          <Path d="M-10 188 L188 -10 M48 198 L248 -10 M128 198 L328 -10" stroke={membership.grid} strokeWidth={1} />
         </Svg>
-        <View style={{ padding: 20, gap: 8 }}>
+        <View style={{ padding: 16, gap: 6 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <ApexMark color={membership.text} />

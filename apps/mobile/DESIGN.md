@@ -7,7 +7,7 @@ Admin dashboard is out of scope.
 ## Navigation
 
 - Four tabs only: Discover, Feed, My Vault, Invite.
-- Round floating AI button on Discover. AI is not a tab.
+- Round AI Concierge button in the Discover header beside the profile button. AI is not a tab.
 - Liquid Glass press-and-slide tab bar.
 - Radar and scraping stay admin-only.
 

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Plus, Radar } from "lucide-react";
 import { useAdmin } from "@/components/admin-provider";
 import { Badge, Button, Drawer, EmptyState, Field, Input, Modal, PageHeader, Select, Switch } from "@/components/ui";
-import { durationLabel, formatDateTime } from "@/lib/format";
+import { durationLabel, formatDateTime, isSafeHttpUrl } from "@/lib/format";
 import { PERK_CATEGORIES, type ScrapeSource } from "@/lib/types";
 
 export default function ScrapingPage() {
@@ -44,7 +44,9 @@ export default function ScrapingPage() {
               disabled={running}
               onClick={() => {
                 setRunning(true);
-                void runScraper().finally(() => setRunning(false));
+                void runScraper()
+                  .catch(() => {})
+                  .finally(() => setRunning(false));
               }}
             >
               <Radar className="size-4" />
@@ -54,6 +56,9 @@ export default function ScrapingPage() {
         }
       />
 
+      {data.scrape_sources.length === 0 ? (
+        <EmptyState title="No scrape sources" body="Add a source URL to start the daily perks scraper." />
+      ) : (
       <section className="mb-6 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
         <table className="min-w-full text-left text-sm">
           <thead className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
@@ -75,7 +80,11 @@ export default function ScrapingPage() {
                 <td className="px-4 py-3">{source.category}</td>
                 <td className="px-4 py-3 text-[var(--muted)]">{formatDateTime(source.last_checked_at)}</td>
                 <td className="px-4 py-3">
-                  <Switch checked={source.active} onChange={(value) => void saveSource({ ...source, active: value })} />
+                  <Switch
+                    checked={source.active}
+                    label={`Active ${source.name || "source"}`}
+                    onChange={(value) => void saveSource({ ...source, active: value }).catch(() => {})}
+                  />
                 </td>
                 <td className="px-4 py-3 text-right">
                   <Button variant="ghost" onClick={() => setEditing(source)}>
@@ -90,7 +99,11 @@ export default function ScrapingPage() {
           </tbody>
         </table>
       </section>
+      )}
 
+      {data.scrape_runs.length === 0 ? (
+        <EmptyState title="No scrape runs yet" body="Run the scraper to populate this log." />
+      ) : (
       <section className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
         <div className="border-b border-[var(--border)] px-4 py-3 text-sm font-semibold">Scrape run logs</div>
         <table className="min-w-full text-left text-sm">
@@ -122,6 +135,7 @@ export default function ScrapingPage() {
           </tbody>
         </table>
       </section>
+      )}
 
       <SourceDrawer source={editing} onClose={() => setEditing(null)} onSave={saveSource} />
       <Modal
@@ -161,13 +175,34 @@ function SourceDrawer({
   onSave: (source: ScrapeSource) => Promise<void>;
 }) {
   const [draft, setDraft] = useState<ScrapeSource | null>(source);
+  const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     setDraft(source);
+    setErrors({});
   }, [source]);
 
   const current = draft ?? source;
   if (!source || !current) return null;
+
+  async function save() {
+    if (!current) return;
+    const nextErrors: Record<string, string> = {};
+    if (!current.name.trim()) nextErrors.name = "Name is required.";
+    if (!isSafeHttpUrl(current.url)) nextErrors.url = "Enter a valid http(s) source URL.";
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+    setSaving(true);
+    try {
+      await onSave({ ...current, name: current.name.trim() });
+      onClose();
+    } catch (err) {
+      setErrors({ form: err instanceof Error ? err.message : "Could not save source." });
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <Drawer
@@ -176,15 +211,18 @@ function SourceDrawer({
       onClose={onClose}
       footer={
         <div className="flex justify-end">
-          <Button onClick={() => void onSave(current).then(onClose)}>Save source</Button>
+          <Button disabled={saving} onClick={() => void save()}>
+            {saving ? "Saving…" : "Save source"}
+          </Button>
         </div>
       }
     >
       <div className="space-y-3" key={source.id}>
-        <Field label="Name">
+        {errors.form ? <p className="text-sm text-red-600">{errors.form}</p> : null}
+        <Field label="Name" error={errors.name}>
           <Input defaultValue={current.name} onChange={(event) => setDraft({ ...current, name: event.target.value })} />
         </Field>
-        <Field label="URL">
+        <Field label="URL" error={errors.url}>
           <Input defaultValue={current.url} onChange={(event) => setDraft({ ...current, url: event.target.value })} />
         </Field>
         <Field label="Category">
@@ -195,7 +233,7 @@ function SourceDrawer({
           </Select>
         </Field>
         <label className="flex items-center gap-2 text-sm">
-          <Switch checked={current.active} onChange={(value) => setDraft({ ...current, active: value })} />
+          <Switch checked={current.active} label="Active source" onChange={(value) => setDraft({ ...current, active: value })} />
           Active
         </label>
       </div>

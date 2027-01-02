@@ -32,13 +32,18 @@ export async function updateSession(request: NextRequest) {
   if (isDemoModeAllowed()) {
     const demo = request.cookies.get(DEMO_COOKIE)?.value === "1";
     if (!demo && !isPublicPath(pathname) && pathname !== "/") {
+      if (pathname.startsWith("/api/")) {
+        return NextResponse.json({ error: "Admin session required." }, { status: 401 });
+      }
       const url = request.nextUrl.clone();
       url.pathname = "/login";
+      url.search = "";
       return NextResponse.redirect(url);
     }
     if (!demo && pathname === "/") {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
+      url.search = "";
       return NextResponse.redirect(url);
     }
     if (demo && pathname === "/login") {
@@ -77,8 +82,17 @@ export async function updateSession(request: NextRequest) {
 
   if (data?.claims && !isAdminEmail(email)) {
     await supabase.auth.signOut();
+    if (pathname.startsWith("/api/")) {
+      const forbidden = NextResponse.json(
+        { error: "Access denied. This console is restricted to authorized administrators." },
+        { status: 403 },
+      );
+      copySessionCookies(supabaseResponse, forbidden);
+      return forbidden;
+    }
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    url.search = "";
     url.searchParams.set("error", "allowlist");
     const redirect = NextResponse.redirect(url);
     copySessionCookies(supabaseResponse, redirect);
@@ -86,8 +100,14 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (!signedInAdmin && !isPublicPath(pathname)) {
+    if (pathname.startsWith("/api/")) {
+      const unauthorized = NextResponse.json({ error: "Admin session required." }, { status: 401 });
+      copySessionCookies(supabaseResponse, unauthorized);
+      return unauthorized;
+    }
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    url.search = "";
     const redirect = NextResponse.redirect(url);
     copySessionCookies(supabaseResponse, redirect);
     return redirect;

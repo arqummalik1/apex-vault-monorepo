@@ -51,6 +51,9 @@ export type Palette = {
   savedGlyph: string;
   cloud: string;
   grabber: string;
+  scrim: string;
+  headerChip: string;
+  hairlineOnPrimary: string;
 };
 
 export const palettes: Record<ResolvedScheme, Palette> = {
@@ -104,6 +107,9 @@ export const palettes: Record<ResolvedScheme, Palette> = {
     savedGlyph: '#0C7A62',
     cloud: 'rgba(255, 255, 255, 0.35)',
     grabber: '#D5DEE2',
+    scrim: 'rgba(16, 24, 28, 0.36)',
+    headerChip: 'rgba(255, 255, 255, 0.70)',
+    hairlineOnPrimary: 'rgba(255, 255, 255, 0.18)',
   },
   dark: {
     background: '#10161A',
@@ -155,6 +161,9 @@ export const palettes: Record<ResolvedScheme, Palette> = {
     savedGlyph: '#3DDCB0',
     cloud: 'rgba(255, 255, 255, 0.08)',
     grabber: '#2A383E',
+    scrim: 'rgba(0, 0, 0, 0.48)',
+    headerChip: 'rgba(255, 255, 255, 0.08)',
+    hairlineOnPrimary: 'rgba(16, 22, 26, 0.12)',
   },
 };
 
@@ -168,4 +177,5 @@ export const membership = {
   badgeTile: '#1C2A30',
   badgeRing: 'rgba(255, 255, 255, 0.12)',
   pill: 'rgba(255, 255, 255, 0.10)',
+  grid: 'rgba(255, 255, 255, 0.045)',
 } as const;

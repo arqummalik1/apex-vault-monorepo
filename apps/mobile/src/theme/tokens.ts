@@ -79,6 +79,8 @@ export const type = {
 export const layout = {
   maxContent: 1120,
   desktopBreakpoint: 900,
+  tabletBreakpoint: 700,
+  tabletMaxContent: 700,
   inset: 20,
 } as const;
 
@@ -87,9 +89,6 @@ export const chrome = {
   tabBarInset: 16,
   composerGap: 8,
   scrollClearance: 12,
-  fabSize: 56,
-  fabGap: 12,
-  discoverFabClearance: 96,
 } as const;
 
 export function tabBarReserved(bottomInset: number) {

@@ -25,10 +25,10 @@ function makeStyles(colors: Palette) {
     card: {
       backgroundColor: colors.surface,
       borderRadius: radii.lg,
-      padding: 20,
-      gap: spacing.lg,
+      padding: 16,
+      gap: spacing.md,
     },
-    legend: { gap: 10, flex: 1 },
+    legend: { gap: 8, flex: 1 },
     legendRow: {
       minHeight: 44,
       flexDirection: 'row' as const,
@@ -37,7 +37,7 @@ function makeStyles(colors: Palette) {
     },
     legendLeft: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8 },
     dot: { width: 8, height: 8, borderRadius: 4 },
-    empty: { alignItems: 'center' as const, gap: 10, paddingTop: 8, paddingBottom: 12 },
+    empty: { alignItems: 'center' as const, gap: 4, paddingTop: 0, paddingBottom: 0 },
     notes: { gap: spacing.sm },
     input: {
       ...type.body,
@@ -87,12 +87,13 @@ export default function VaultScreen() {
   const visible = vault.entries.filter((entry) => filter === 'all' || entry.status === filter);
 
   return (
-    <Screen extraBottom={48}>
+    <Screen extraBottom={48} gap={spacing.sm}>
       <ScreenHeader title="My Vault" />
 
       <View style={styles.card}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <DonutChart
+            size={128}
             segments={[
               { key: 'claimed', label: 'Claimed', value: totals.claimed, color: colors.accent },
               { key: 'applied', label: 'In progress', value: totals.applied, color: colors.chartInk },
@@ -131,11 +132,9 @@ export default function VaultScreen() {
 
       <MembershipCard valueUsd={totals.claimed} programs={programs} />
 
-      <VaultSync />
-
       {vault.entries.length === 0 ? (
         <View style={styles.empty}>
-          <VaultEmptyArt />
+          <VaultEmptyArt width={112} height={84} />
           <Text style={[type.sectionTitle, { color: colors.label }]}>Nothing saved yet</Text>
           <Text style={[type.body, { color: colors.secondaryLabel, textAlign: 'center' }]}>
             Save a perk from Discover and it will show up here.
@@ -143,6 +142,8 @@ export default function VaultScreen() {
           <PrimaryButton label="Browse Discover" onPress={() => router.push('/')} />
         </View>
       ) : null}
+
+      <VaultSync />
 
       {visible.map((entry) => {
         const perk = getPerk(entry.perkId);

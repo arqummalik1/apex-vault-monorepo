@@ -6,9 +6,9 @@ The app runs immediately in demo mode: the catalog, vault, and AI concierge all 
 
 ## What you get
 
-- **Discover** — optional 4-tap Match My Perks profile, then ranks programs you can claim today with Eligible Now / Needs Company Email / Needs VC Partner badges and realistic stage values. A floating AI button opens Concierge.
+- **Discover** — optional 4-tap Match My Perks profile, then ranks programs you can claim today with Eligible Now / Needs Company Email / Needs VC Partner badges and realistic stage values. The header Concierge button opens AI Concierge.
 - **Feed** — community posts with invite codes, referral links, visual provider tiles, Good / Bad voting, report, block, and shareable deep links.
-- **AI Concierge** — describe the product, or open Ask AI from a perk or the Discover floating button. Demo mode uses the on-device matcher; Groq is the default Edge Function provider.
+- **AI Concierge** — describe the product, or open Ask AI from a perk or the Discover header button. Demo mode uses the on-device matcher; Groq is the default Edge Function provider.
 - **My Vault** — Saved → Applied → Claimed, notes, and reminders. Local first, Supabase sync when signed in.
 - **Invite** — founder invite ladder, milestones, and a shareable Black Card.
 - **Radar** — scrape telemetry and perk CRUD live in the standalone Admin Dashboard, not in the member tab bar.
@@ -42,6 +42,7 @@ Copy `.env.example` to `.env` when you are ready to leave demo mode.
 | --- | --- | --- |
 | `EXPO_PUBLIC_SUPABASE_URL` | Expo client | Supabase project URL |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Expo client | Public anon key |
+| `EXPO_PUBLIC_WEB_ORIGIN` | Expo client | Public web origin for invite and native Feed share links |
 | `GROQ_API_KEY` | Supabase Edge Function secret | Server-side Groq calls |
 | `GROQ_MODEL` | Edge Function secret | Defaults to `llama-3.3-70b-versatile`, then `openai/gpt-oss-120b` |
 | `AI_PROVIDER` | Edge Function secret | `groq` default. Also `openai`, `anthropic`, or `openrouter` |
@@ -88,7 +89,7 @@ Apex Vault stays guest-first. Discover, Concierge, Radar, and Invites browsing w
 6. Google on native uses Supabase OAuth with `expo-web-browser` and the deep link `apexvault://auth/callback`. Web uses the same provider with a `/auth/callback` redirect.
 7. If Supabase is unset, Continue with Apple / Google creates a local demo founder session so the sheet can be tested on web.
 
-Invite links use `https://apexvault.app/i/<code>` and the in-app route `/i/<code>`. An invite qualifies after the invited founder signs in and saves at least one perk. Good / Bad votes update contributor Vault Karma; 5 karma unlocks the Trusted Contributor badge.
+Invite links use `EXPO_PUBLIC_WEB_ORIGIN/i/<code>` when that origin is set, otherwise the app shares the invite code only. The in-app route remains `/i/<code>`. An invite qualifies after the invited founder signs in and saves at least one perk. Good / Bad votes update contributor Vault Karma; 5 karma unlocks the Trusted Contributor badge.
 
 `SCRAPE_CRON_SECRET` must be set before `daily-perks-scraper` will run. The function rejects every request when that secret is missing.
 

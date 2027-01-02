@@ -79,7 +79,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-[var(--border)] bg-[var(--surface)] lg:flex">
         <div className="px-5 py-5">
-          <p className="text-sm font-semibold tracking-tight">Apex Vault</p>
+          <p className="text-sm font-semibold tracking-tight text-[var(--accent)]">Apex Vault</p>
           <p className="text-xs text-[var(--muted)]">Admin console</p>
         </div>
         {nav}
@@ -110,7 +110,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <p className="text-sm font-semibold">Apex Vault Admin</p>
             {mode === "demo" ? <p className="text-[11px] text-[var(--muted)]">Demo Preview — sample data</p> : null}
           </div>
-          <button type="button" onClick={() => setOpen((value) => !value)} className="rounded-md p-2 hover:bg-[var(--hover)]">
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            className="rounded-md p-2 hover:bg-[var(--hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            aria-expanded={open}
+          >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </header>

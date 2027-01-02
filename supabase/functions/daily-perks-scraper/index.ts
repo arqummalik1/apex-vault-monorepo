@@ -1,5 +1,13 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
+import {
+  chatCompletionsUrl,
+  fallbackReady,
+  loadAppControls,
+  loadRuntimeSettings,
+  type RuntimeSettings,
+} from '../_shared/settings.ts';
+
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -22,8 +30,6 @@ type ParsedPerk = {
   tags: string[];
 };
 
-const PRIMARY_MODEL = Deno.env.get('GROQ_MODEL') ?? 'llama-3.3-70b-versatile';
-const FALLBACK_MODEL = 'openai/gpt-oss-120b';
 const MAX_SOURCES = 40;
 
 function stripHtml(html: string): string {
@@ -45,36 +51,141 @@ function isAllowedSourceUrl(url: string): boolean {
   }
 }
 
-async function groqParse(model: string, apiKey: string, source: Source, text: string): Promise<ParsedPerk[]> {
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.1,
-      response_format: { type: 'json_object' },
-      messages: [
-        {
-          role: 'system',
-          content:
-            'Extract startup credit or free-tier programs from the page text. Never invent promo codes, amounts, or URLs. If the page does not describe a live program, return {"perks":[]}. Return JSON {"perks":[{id,provider,title,summary,category,valueUsd,valueLabel,isFreeTier,zeroEquity,officialUrl,eligibility,claimSteps,tags}]}. Use kebab-case ids. officialUrl must be the source URL unless the page names a more specific official application URL.',
-        },
-        {
-          role: 'user',
-          content: `Source: ${source.name}\nURL: ${source.url}\nCategory hint: ${source.category}\n\nPage text:\n${text}`,
-        },
-      ],
-    }),
-  });
-  if (!response.ok) return [];
-  const payload = await response.json();
-  const content = payload?.choices?.[0]?.message?.content;
-  if (!content) return [];
-  const parsed = JSON.parse(content) as { perks?: ParsedPerk[] };
-  return parsed.perks ?? [];
+function primaryModel(settings: RuntimeSettings): string {
+  return settings.AI_MODEL || settings.GROQ_MODEL || 'llama-3.3-70b-versatile';
+}
+
+function fallbackModel(settings: RuntimeSettings): string {
+  return settings.AI_FALLBACK_MODEL || 'openai/gpt-oss-120b';
+}
+
+async function parseWithProvider(
+  settings: RuntimeSettings,
+  source: Source,
+  text: string,
+): Promise<ParsedPerk[]> {
+  const provider = (settings.AI_PROVIDER || 'groq').toLowerCase();
+  if (provider === 'anthropic') {
+    const anthropicKey = settings.ANTHROPIC_API_KEY || settings.AI_API_KEY;
+    if (anthropicKey) {
+      const parsed = await anthropicParse(anthropicKey, primaryModel(settings), source, text);
+      if (parsed.length > 0) return parsed;
+    }
+  } else {
+    const primaryKey =
+      provider === 'openai'
+        ? settings.OPENAI_API_KEY || settings.AI_API_KEY
+        : provider === 'openrouter'
+          ? settings.OPENROUTER_API_KEY || settings.AI_API_KEY
+          : settings.AI_API_KEY || settings.GROQ_API_KEY;
+    const primaryBase =
+      settings.AI_BASE_URL ||
+      (provider === 'openai'
+        ? 'https://api.openai.com/v1'
+        : provider === 'openrouter'
+          ? 'https://openrouter.ai/api/v1'
+          : 'https://api.groq.com/openai/v1');
+    if (primaryKey && primaryBase) {
+      const parsed = await openAiCompatibleParse(chatCompletionsUrl(primaryBase), primaryKey, primaryModel(settings), source, text);
+      if (parsed.length > 0) return parsed;
+      if (!fallbackReady(settings)) {
+        const retry = await openAiCompatibleParse(chatCompletionsUrl(primaryBase), primaryKey, fallbackModel(settings), source, text);
+        if (retry.length > 0) return retry;
+      }
+    }
+  }
+
+  if (fallbackReady(settings)) {
+    const parsed = await openAiCompatibleParse(
+      chatCompletionsUrl(settings.AI_FALLBACK_BASE_URL),
+      settings.AI_FALLBACK_API_KEY,
+      settings.AI_FALLBACK_MODEL,
+      source,
+      text,
+    );
+    if (parsed.length > 0) return parsed;
+  }
+  return [];
+}
+
+async function anthropicParse(apiKey: string, model: string, source: Source, text: string): Promise<ParsedPerk[]> {
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 2000,
+        temperature: 0.1,
+        messages: [
+          {
+            role: 'user',
+            content:
+              `Extract startup credit or free-tier programs from the page text. Never invent promo codes, amounts, or URLs. If the page does not describe a live program, return {"perks":[]}. Return JSON {"perks":[{id,provider,title,summary,category,valueUsd,valueLabel,isFreeTier,zeroEquity,officialUrl,eligibility,claimSteps,tags}]}.\n\nSource: ${source.name}\nURL: ${source.url}\nCategory hint: ${source.category}\n\nPage text:\n${text}`,
+          },
+        ],
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) return [];
+    const payload = await response.json();
+    const content = payload?.content?.[0]?.text;
+    if (!content) return [];
+    const jsonStart = content.indexOf('{');
+    const jsonEnd = content.lastIndexOf('}');
+    if (jsonStart < 0 || jsonEnd < 0) return [];
+    const parsed = JSON.parse(content.slice(jsonStart, jsonEnd + 1)) as { perks?: ParsedPerk[] };
+    return parsed.perks ?? [];
+  } catch {
+    return [];
+  }
+}
+
+async function openAiCompatibleParse(
+  url: string,
+  apiKey: string,
+  model: string,
+  source: Source,
+  text: string,
+): Promise<ParsedPerk[]> {
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.1,
+        response_format: { type: 'json_object' },
+        messages: [
+          {
+            role: 'system',
+            content:
+              'Extract startup credit or free-tier programs from the page text. Never invent promo codes, amounts, or URLs. If the page does not describe a live program, return {"perks":[]}. Return JSON {"perks":[{id,provider,title,summary,category,valueUsd,valueLabel,isFreeTier,zeroEquity,officialUrl,eligibility,claimSteps,tags}]}. Use kebab-case ids. officialUrl must be the source URL unless the page names a more specific official application URL.',
+          },
+          {
+            role: 'user',
+            content: `Source: ${source.name}\nURL: ${source.url}\nCategory hint: ${source.category}\n\nPage text:\n${text}`,
+          },
+        ],
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) return [];
+    const payload = await response.json();
+    const content = payload?.choices?.[0]?.message?.content;
+    if (!content) return [];
+    const parsed = JSON.parse(content) as { perks?: ParsedPerk[] };
+    return parsed.perks ?? [];
+  } catch {
+    return [];
+  }
 }
 
 Deno.serve(async (req) => {
@@ -83,20 +194,32 @@ Deno.serve(async (req) => {
     return Response.json({ error: 'method not allowed' }, { status: 405, headers: cors });
   }
 
-  const cronSecret = Deno.env.get('SCRAPE_CRON_SECRET')?.trim() ?? '';
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+  );
+  const [settings, controls] = await Promise.all([loadRuntimeSettings(supabase), loadAppControls(supabase)]);
+
+  const cronSecret = settings.SCRAPE_CRON_SECRET.trim();
   const auth = req.headers.get('Authorization') ?? '';
   if (cronSecret.length < 16 || auth !== `Bearer ${cronSecret}`) {
     return Response.json({ error: 'unauthorized' }, { status: 401, headers: cors });
   }
 
-  const supabase = createClient(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-  );
+  if (controls.maintenance_mode) {
+    return Response.json(
+      { error: controls.maintenance_notice || 'Apex Vault is undergoing scheduled maintenance.' },
+      { status: 503, headers: cors },
+    );
+  }
+  if (!controls.scrape_enabled) {
+    return Response.json({ error: 'Daily scraper is disabled.' }, { status: 503, headers: cors });
+  }
 
+  const model = primaryModel(settings);
   const { data: run, error: runError } = await supabase
     .from('scrape_runs')
-    .insert({ status: 'running', model: PRIMARY_MODEL })
+    .insert({ status: 'running', model })
     .select('*')
     .single();
   if (runError) {
@@ -104,8 +227,9 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const apiKey = Deno.env.get('GROQ_API_KEY');
-    if (!apiKey) throw new Error('GROQ_API_KEY is not set');
+    if (!(settings.AI_API_KEY || settings.GROQ_API_KEY || settings.OPENAI_API_KEY || settings.ANTHROPIC_API_KEY || settings.OPENROUTER_API_KEY || settings.AI_FALLBACK_API_KEY)) {
+      throw new Error('AI API key is not set');
+    }
 
     const { data: sources, error } = await supabase.from('scrape_sources').select('*').eq('active', true).limit(MAX_SOURCES);
     if (error) throw error;
@@ -124,8 +248,7 @@ Deno.serve(async (req) => {
         const page = await fetch(source.url, { headers: { 'User-Agent': 'ApexVaultBot/1.0' } });
         const html = await page.text();
         const text = stripHtml(html);
-        let parsed = await groqParse(PRIMARY_MODEL, apiKey, source, text);
-        if (parsed.length === 0) parsed = await groqParse(FALLBACK_MODEL, apiKey, source, text);
+        const parsed = await parseWithProvider(settings, source, text);
 
         for (const perk of parsed.slice(0, 8)) {
           if (!perk.id || !perk.officialUrl?.startsWith('https://')) continue;
@@ -173,7 +296,7 @@ Deno.serve(async (req) => {
         sources_checked: sourcesChecked,
         new_perks: newPerks,
         verified_perks: verifiedPerks,
-        notes: failures.join(' | ') || 'Daily Groq scrape completed',
+        notes: failures.join(' | ') || 'Daily scrape completed',
       })
       .eq('id', run.id);
 
