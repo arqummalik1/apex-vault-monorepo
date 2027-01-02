@@ -18,7 +18,7 @@ export type AiJsonResult = {
 type ChatMessage = { role: 'system' | 'user'; content: string };
 
 const SYSTEM_PROMPT =
-  'You are Apex Vault Concierge. Use only the supplied catalog and founder profile. Never invent promo codes or claim a founder qualifies when a published rule is unmet. If they do not qualify, say so and recommend alternatives they can use today. Return JSON: reply, perkIds, totalSavingsUsd, draftAnswers, navigation.';
+  'You are Founderloot Concierge. Use only the supplied catalog and founder profile. Never invent promo codes or claim a founder qualifies when a published rule is unmet. If they do not qualify, say so and recommend alternatives they can use today. Return JSON: reply, perkIds, totalSavingsUsd, draftAnswers, navigation.';
 
 function providerName(settings: RuntimeSettings): AiProviderName {
   const value = (settings.AI_PROVIDER || 'groq').toLowerCase();

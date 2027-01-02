@@ -1,4 +1,4 @@
--- Apex Vault security and RLS performance hygiene
+-- Founderloot security and RLS performance hygiene
 -- Project: wcajtlhtwjwrdfgkvabv
 -- 1. Revoke public/anon EXECUTE on SECURITY DEFINER RPCs (WEB-HIGH-06)
 -- 2. Wrap auth.uid() in (select auth.uid()) and collapse overlapping permissive policies (WEB-LOW-04)
@@ -23,7 +23,7 @@ grant select on table public.app_settings to anon, authenticated;
 insert into public.app_settings (key, value)
 values
   ('maintenance_mode', 'false'::jsonb),
-  ('maintenance_notice', '"Apex Vault is undergoing scheduled maintenance."'::jsonb),
+  ('maintenance_notice', '"Founderloot is undergoing scheduled maintenance."'::jsonb),
   ('concierge_enabled', 'true'::jsonb),
   ('community_feed_enabled', 'true'::jsonb),
   ('scrape_enabled', 'true'::jsonb),

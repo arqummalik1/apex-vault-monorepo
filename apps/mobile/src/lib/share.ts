@@ -18,7 +18,7 @@ export function feedPostShareMessage(postId: string, headline: string): { title:
   const web = links.web ?? links.native;
   const url = Platform.OS === 'web' ? web : links.native;
   return {
-    title: 'Apex Vault Feed',
+    title: 'Founderloot Feed',
     message: links.web ? `${headline}\n${links.web}\n${links.native}` : `${headline}\n${links.native}`,
     url,
   };

@@ -73,8 +73,8 @@ export function ReferralHub() {
     clientReady ? undefined : getConfiguredWebOrigin(),
   );
   const shareMessage = link
-    ? `Join Apex Vault with ${member.profile.inviteCode}\n${link}`
-    : `Join Apex Vault with invite code ${member.profile.inviteCode}`;
+    ? `Join Founderloot with ${member.profile.inviteCode}\n${link}`
+    : `Join Founderloot with invite code ${member.profile.inviteCode}`;
   const showDemoInvite = typeof __DEV__ !== 'undefined' && __DEV__ && !isSupabaseConfigured;
 
   async function copyInvite() {
@@ -90,7 +90,7 @@ export function ReferralHub() {
 
   async function shareInvite() {
     try {
-      await shareOrCopy({ title: 'Apex Vault invite', message: shareMessage, url: link ?? undefined });
+      await shareOrCopy({ title: 'Founderloot invite', message: shareMessage, url: link ?? undefined });
       void hapticSuccess();
     } catch {
       void hapticError();
@@ -113,7 +113,7 @@ export function ReferralHub() {
     <View style={styles.wrap}>
       <View style={styles.center}>
         <InviteArt />
-        <Text style={styles.title}>Invite friends to Apex Vault</Text>
+        <Text style={styles.title}>Invite friends to Founderloot</Text>
         <Text style={styles.copy}>Share your invite. Milestones unlock as friends join.</Text>
       </View>
 

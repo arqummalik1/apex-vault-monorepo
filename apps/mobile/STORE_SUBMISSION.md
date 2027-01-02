@@ -1,4 +1,4 @@
-# Apex Vault store submission
+# Founderloot store submission
 
 Use this file for App Store Connect and Google Play Console listing copy, privacy answers, and EAS commands. Replace every `REPLACE_WITH_…` value and the support email before you submit.
 
@@ -6,7 +6,7 @@ Use this file for App Store Connect and Google Play Console listing copy, privac
 
 | Field | Value |
 | --- | --- |
-| App name | Apex Vault |
+| App name | Founderloot |
 | iOS bundle ID | `com.apexvault.app` |
 | Android package | `com.apexvault.app` |
 | Version | `1.0.0` |
@@ -20,7 +20,7 @@ Use this file for App Store Connect and Google Play Console listing copy, privac
 
 ### Title
 
-Apex Vault
+Founderloot
 
 ### Subtitle (iOS, 30 characters max)
 
@@ -32,7 +32,7 @@ Find startup credits, save a vault, and share community invite links.
 
 ### Full description
 
-Apex Vault is a private founders’ club for startup credits, free AI tiers, and invite-only programs.
+Founderloot is a private founders’ club for startup credits, free AI tiers, and invite-only programs.
 
 Browse Discover, Concierge, Daily Radar, and Community Referrals as a guest. Optional Apple or Google sign-in unlocks reminders, vault sync, community posts and votes, push alerts, and referral milestones.
 
@@ -40,7 +40,7 @@ Discover a curated catalog of public programs from cloud, AI, and SaaS providers
 
 Invites is the community board. Members can post a referral code or https link, then vote Good or Bad. Trust labels such as Works, Community Verified, Needs check, Flagged, and Trusted Contributor help the club see what still works. Report a post or block an author if something looks spammy, expired, or abusive. Share your personal invite code and Black Card to unlock the referral ladder.
 
-Apex Vault never invents official promo codes. Example community posts are labeled and point at official pages. Always confirm eligibility on the provider’s site.
+Founderloot never invents official promo codes. Example community posts are labeled and point at official pages. Always confirm eligibility on the provider’s site.
 
 Demo mode works offline. Optional Supabase sync and signed-in concierge answers are available when you connect a backend.
 

@@ -1,4 +1,4 @@
--- Apex Vault seed catalog and scrape sources
+-- Founderloot seed catalog and scrape sources
 -- Run after 001_initial_schema.sql
 
 insert into public.perks (
@@ -65,7 +65,7 @@ insert into public.perks (
 ) values (
   'aws-activate', 'Amazon Web Services', 'AWS Activate', 'Activate Founders starts at $1,000 and can reach $5,000 for select self-funded startups. Portfolio credits through an Activate Provider can reach $200,000.', 'Cloud',
   1000, 'From $1,000 · Portfolio up to $200,000', false, true, true, true,
-  'https://aws.amazon.com/activate/', null, 'Portfolio amounts require an Organization ID from an AWS Activate Provider. Apex Vault does not issue those codes.', '["Pre-Series B and founded in the last 10 years","AWS account already on a paid tier plan","New to Activate, or requesting more credit than previously received"]'::jsonb, '["Upgrade the AWS account off the free tier if needed","Apply on the AWS Activate site for Founders, or request a Provider Org ID","Submit company details and intended AWS usage","Apply credits only after approval; Bedrock usage can draw on the same credits"]'::jsonb, '["cloud","aws","bedrock","credits","startup"]'::jsonb,
+  'https://aws.amazon.com/activate/', null, 'Portfolio amounts require an Organization ID from an AWS Activate Provider. Founderloot does not issue those codes.', '["Pre-Series B and founded in the last 10 years","AWS account already on a paid tier plan","New to Activate, or requesting more credit than previously received"]'::jsonb, '["Upgrade the AWS account off the free tier if needed","Apply on the AWS Activate site for Founders, or request a Provider Org ID","Submit company details and intended AWS usage","Apply credits only after approval; Bedrock usage can draw on the same credits"]'::jsonb, '["cloud","aws","bedrock","credits","startup"]'::jsonb,
   '2026-12-24T18:00:00.000Z', 'AWS Activate'
 ) on conflict (id) do update set
   provider = excluded.provider,
@@ -94,7 +94,7 @@ insert into public.perks (
 ) values (
   'microsoft-startups', 'Microsoft', 'Microsoft for Startups', 'Starter credits begin at $200 after sign-up, or $1,000 with an investor referral. Business verification can unlock up to $5,000, with later Azure usage milestones toward $150,000.', 'Cloud',
   200, '$200 starter · up to $150,000 over milestones', false, true, true, true,
-  'https://www.microsoft.com/en-us/startups', null, 'Investor Network referral codes come from participating investors. Apex Vault does not publish or invent those codes.', '["Privately held, for-profit software product or service","Headquarters in a country where Azure is available","Higher ceilings depend on verification, Azure usage, and investor affiliation"]'::jsonb, '["Apply at microsoft.com/startups with a company identity","Complete personal verification to receive starter credits","Finish business verification to unlock the next credit tier","Track Azure workload milestones before counting on later amounts"]'::jsonb, '["cloud","azure","openai","credits","startup"]'::jsonb,
+  'https://www.microsoft.com/en-us/startups', null, 'Investor Network referral codes come from participating investors. Founderloot does not publish or invent those codes.', '["Privately held, for-profit software product or service","Headquarters in a country where Azure is available","Higher ceilings depend on verification, Azure usage, and investor affiliation"]'::jsonb, '["Apply at microsoft.com/startups with a company identity","Complete personal verification to receive starter credits","Finish business verification to unlock the next credit tier","Track Azure workload milestones before counting on later amounts"]'::jsonb, '["cloud","azure","openai","credits","startup"]'::jsonb,
   '2026-12-24T18:00:00.000Z', 'Microsoft for Startups'
 ) on conflict (id) do update set
   provider = excluded.provider,
@@ -268,7 +268,7 @@ insert into public.perks (
 ) values (
   'notion-startups', 'Notion', 'Notion for Startups', 'Non-paying teams with under 100 employees can receive 1, 3, or 6 months of the Business plan with Notion AI. The 3-month tier needs a business website and company email.', 'Design & Ops',
   0, 'Up to 6 months Business + Notion AI', true, true, true, false,
-  'https://www.notion.com/startups', null, 'The 6-month tier is for teams affiliated with select Notion startup partners. Apex Vault does not issue partner codes.', '["Non-paying Notion customer with no previous Notion promotion","Work email required; consumer inboxes are ineligible","Fewer than 100 employees"]'::jsonb, '["Create a Notion workspace with a company email","Apply at notion.com/startups and select the correct workspace","Confirm whether you received 1, 3, or 6 months","Do not start a paid plan before applying"]'::jsonb, '["docs","wiki","ai","ops","free"]'::jsonb,
+  'https://www.notion.com/startups', null, 'The 6-month tier is for teams affiliated with select Notion startup partners. Founderloot does not issue partner codes.', '["Non-paying Notion customer with no previous Notion promotion","Work email required; consumer inboxes are ineligible","Fewer than 100 employees"]'::jsonb, '["Create a Notion workspace with a company email","Apply at notion.com/startups and select the correct workspace","Confirm whether you received 1, 3, or 6 months","Do not start a paid plan before applying"]'::jsonb, '["docs","wiki","ai","ops","free"]'::jsonb,
   '2026-11-22T18:00:00.000Z', 'Notion for Startups'
 ) on conflict (id) do update set
   provider = excluded.provider,
@@ -645,7 +645,7 @@ insert into public.perks (
 ) values (
   'github-startups', 'GitHub', 'GitHub for Startups', 'Partner-only program for Series B or earlier companies affiliated with an approved GitHub for Startups partner. Credits last up to 12 months.', 'Invite Perks',
   0, 'Partner referral · up to 12 months', false, true, true, false,
-  'https://github.com/enterprise/startups', null, 'GitHub for Startups has no self-serve route. Ask an approved partner for their referral. Apex Vault does not publish partner codes.', '["Affiliated with an approved GitHub for Startups partner","Outside equity funding, Series B or earlier","Not on an Enterprise plan in the past 6 months, and no prior GitHub credits"]'::jsonb, '["Confirm your investor or accelerator is a GitHub for Startups partner","Request their referral path","Apply before starting a GitHub Enterprise plan","Activate credits within the program window"]'::jsonb, '["git","devtools","invite","partner"]'::jsonb,
+  'https://github.com/enterprise/startups', null, 'GitHub for Startups has no self-serve route. Ask an approved partner for their referral. Founderloot does not publish partner codes.', '["Affiliated with an approved GitHub for Startups partner","Outside equity funding, Series B or earlier","Not on an Enterprise plan in the past 6 months, and no prior GitHub credits"]'::jsonb, '["Confirm your investor or accelerator is a GitHub for Startups partner","Request their referral path","Apply before starting a GitHub Enterprise plan","Activate credits within the program window"]'::jsonb, '["git","devtools","invite","partner"]'::jsonb,
   '2026-11-22T18:00:00.000Z', 'GitHub for Startups'
 ) on conflict (id) do update set
   provider = excluded.provider,

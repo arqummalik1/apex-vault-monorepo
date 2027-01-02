@@ -61,7 +61,7 @@ export default function UsersPage() {
             </Select>
           </div>
           {users.length === 0 ? (
-            <EmptyState title="No users yet" body="Founders appear here after they create an Apex Vault account." />
+            <EmptyState title="No users yet" body="Founders appear here after they create an Founderloot account." />
           ) : (
             <div className="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
               <table className="min-w-full text-left text-sm">

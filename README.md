@@ -1,6 +1,6 @@
-# Apex Vault
+# Founderloot
 
-Monorepo for the Apex Vault consumer app and the founder admin dashboard. Both apps share one Supabase project.
+Monorepo for the Founderloot consumer app and the founder admin dashboard. Both apps share one Supabase project.
 
 ## Layout
 

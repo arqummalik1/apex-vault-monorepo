@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Apex Vault Admin",
-  description: "Standalone admin console for the Apex Vault startup perks platform.",
+  title: "Founderloot Admin",
+  description: "Standalone admin console for the Founderloot startup perks platform.",
 };
 
 const themeBootScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(t==="dark")document.documentElement.classList.add("dark");}catch(e){}})();`;

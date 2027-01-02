@@ -1,4 +1,4 @@
-# Apex Vault
+# Founderloot
 
 A private founders’ club for startup credits, free AI tiers, promo-free invite programs, and daily radar. Built with Expo, Expo Router, TypeScript, and an optional Supabase + Groq backend.
 
@@ -15,7 +15,7 @@ The app runs immediately in demo mode: the catalog, vault, and AI concierge all 
 - **Settings** — Privacy Policy, Terms of Service, and in-app Delete Account.
 - **Perk detail** — eligibility breakdown against your profile, numbered claim checklist, official URL, vault save, and “Stuck or Don’t Qualify? Ask AI”.
 
-Apex Vault never invents promo codes. Invite-only programs tell you to request a referral from the official partner.
+Founderloot never invents promo codes. Invite-only programs tell you to request a referral from the official partner.
 
 ## Run locally
 
@@ -76,7 +76,7 @@ npx supabase secrets set SCRAPE_CRON_SECRET=choose-a-long-random-secret
 
 ## Google and Apple sign-in
 
-Apex Vault stays guest-first. Discover, Concierge, Radar, and Invites browsing work without an account. The luxury sign-in sheet appears only for reminders, push alerts, vault sync, community posts/votes, and referral milestones.
+Founderloot stays guest-first. Discover, Concierge, Radar, and Invites browsing work without an account. The luxury sign-in sheet appears only for reminders, push alerts, vault sync, community posts/votes, and referral milestones.
 
 1. In Supabase Auth, enable Google and Apple.
 2. Google: create a Web OAuth client, add the Supabase callback `https://YOUR_PROJECT.supabase.co/auth/v1/callback`, and paste the client ID and secret into Supabase.

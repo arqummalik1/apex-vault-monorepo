@@ -1,4 +1,4 @@
-# Apex Vault — Zenvest-inspired mobile design
+# Founderloot — Zenvest-inspired mobile design
 
 Consumer app visual language: calm fintech, cool sky atmosphere, deep teal in Light and mint in Dark. No gold, champagne, or lacquer.
 

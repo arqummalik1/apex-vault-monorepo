@@ -1,7 +1,7 @@
--- Apex Vault admin RLS
+-- Founderloot admin RLS
 -- Project: wcajtlhtwjwrdfgkvabv
 -- Apply in the Supabase SQL editor, or with the Supabase CLI.
--- Grants the confirmed admin@audentix.com account full CRUD on every Apex Vault table.
+-- Grants the confirmed admin@audentix.com account full CRUD on every Founderloot table.
 
 alter table public.perks
   add column if not exists is_active boolean not null default true;
@@ -23,7 +23,7 @@ alter table public.app_settings enable row level security;
 insert into public.app_settings (key, value)
 values
   ('maintenance_mode', 'false'::jsonb),
-  ('maintenance_notice', '"Apex Vault is undergoing scheduled maintenance."'::jsonb),
+  ('maintenance_notice', '"Founderloot is undergoing scheduled maintenance."'::jsonb),
   ('concierge_enabled', 'true'::jsonb),
   ('community_feed_enabled', 'true'::jsonb),
   ('scrape_enabled', 'true'::jsonb),

@@ -23,7 +23,7 @@ export function ScreenHeader({
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <ApexMark />
-          <Text style={[type.wordmark, { color: colors.label }]}>Apex Vault</Text>
+          <Text style={[type.wordmark, { color: colors.label }]}>Founderloot</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           {showConcierge ? (

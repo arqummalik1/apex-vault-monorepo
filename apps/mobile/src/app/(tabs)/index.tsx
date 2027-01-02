@@ -228,7 +228,7 @@ export default function DiscoverScreen() {
                 (auth.session.kind === 'demo' ? auth.session.name : auth.session.email.split('@')[0] || 'founder')
                   .split(' ')[0]
               }`
-            : 'Welcome to Apex Vault'
+            : 'Welcome to Founderloot'
         }
       />
       {error ? (
