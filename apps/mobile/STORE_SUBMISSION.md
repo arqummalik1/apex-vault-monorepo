@@ -1,4 +1,4 @@
-# Apex Vault store submission
+# Founderloot store submission
 
 Use this file for App Store Connect and Google Play Console listing copy, privacy answers, and EAS commands. Replace every `REPLACE_WITH_…` value and the support email before you submit.
 
@@ -6,7 +6,7 @@ Use this file for App Store Connect and Google Play Console listing copy, privac
 
 | Field | Value |
 | --- | --- |
-| App name | Apex Vault |
+| App name | Founderloot |
 | iOS bundle ID | `com.apexvault.app` |
 | Android package | `com.apexvault.app` |
 | Version | `1.0.0` |
@@ -20,7 +20,7 @@ Use this file for App Store Connect and Google Play Console listing copy, privac
 
 ### Title
 
-Apex Vault
+Founderloot
 
 ### Subtitle (iOS, 30 characters max)
 
@@ -32,7 +32,7 @@ Find startup credits, save a vault, and share community invite links.
 
 ### Full description
 
-Apex Vault is a private founders’ club for startup credits, free AI tiers, and invite-only programs.
+Founderloot is a private founders’ club for startup credits, free AI tiers, and invite-only programs.
 
 Browse Discover, Concierge, Daily Radar, and Community Referrals as a guest. Optional Apple or Google sign-in unlocks reminders, vault sync, community posts and votes, push alerts, and referral milestones.
 
@@ -40,7 +40,7 @@ Discover a curated catalog of public programs from cloud, AI, and SaaS providers
 
 Invites is the community board. Members can post a referral code or https link, then vote Good or Bad. Trust labels such as Works, Community Verified, Needs check, Flagged, and Trusted Contributor help the club see what still works. Report a post or block an author if something looks spammy, expired, or abusive. Share your personal invite code and Black Card to unlock the referral ladder.
 
-Apex Vault never invents official promo codes. Example community posts are labeled and point at official pages. Always confirm eligibility on the provider’s site.
+Founderloot never invents official promo codes. Example community posts are labeled and point at official pages. Always confirm eligibility on the provider’s site.
 
 Demo mode works offline. Optional Supabase sync and signed-in concierge answers are available when you connect a backend.
 
@@ -105,7 +105,7 @@ Answer as follows for the current app:
 2. Create the Android app in Play Console with package `com.apexvault.app`.
 3. Replace the submit stub values in `eas.json`.
 4. Put the Play service-account JSON at `credentials/google-play-service-account.json` (gitignored).
-5. Apply Supabase migrations `001`, `002`, `003_tighten_rls`, `003_referrals_auth_push`, and `004` if you are shipping cloud accounts.
+5. Apply Supabase migrations `001` through `007_founderloot_brand_copy` if you are shipping cloud accounts.
 6. Enable Google and Apple in Supabase Auth. Add redirect URLs `apexvault://auth/callback` and your web `/auth/callback`. For Apple, create a Services ID and Sign in with Apple key, and add bundle ID `com.apexvault.app` to Apple Client IDs for native iOS. For Google, create a Web OAuth client and paste the client ID and secret into Supabase. Native Google uses the `apexvault://auth/callback` deep link.
 7. Replace `support@apexvault.app` in `src/data/legal.ts` with a monitored inbox.
 8. Host Privacy Policy and Terms at public URLs.

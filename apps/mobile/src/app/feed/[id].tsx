@@ -26,7 +26,7 @@ export default function FeedPostLinkScreen() {
   return (
     <Screen tabbed={false}>
       <Text style={[type.detailTitle, { color: colors.label }]}>Opening post</Text>
-      <Text style={[type.callout, { color: colors.secondaryLabel }]}>Taking you to this Feed post in Apex Vault</Text>
+      <Text style={[type.callout, { color: colors.secondaryLabel }]}>Taking you to this Feed post in Founderloot</Text>
     </Screen>
   );
 }

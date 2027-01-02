@@ -3,7 +3,7 @@ export const SUPPORT_EMAIL = 'support@apexvault.app';
 export const PRIVACY_SECTIONS: { title: string; body: string }[] = [
   {
     title: 'Who we are',
-    body: 'Apex Vault is a founders’ club for startup credits, free AI tiers, and community invite links. This policy explains what the app stores and why.',
+    body: 'Founderloot is a founders’ club for startup credits, free AI tiers, and community invite links. This policy explains what the app stores and why.',
   },
   {
     title: 'Data stored on your device',
@@ -11,7 +11,7 @@ export const PRIVACY_SECTIONS: { title: string; body: string }[] = [
   },
   {
     title: 'Account data',
-    body: 'If you sign in with Apple, Google, or email, Apex Vault stores your email address, vault entries, invite code, community posts, votes, reports, and optional push token so they can sync. Groq concierge answers can use a signed-in session. The Groq API key stays on the server.',
+    body: 'If you sign in with Apple, Google, or email, Founderloot stores your email address, vault entries, invite code, community posts, votes, reports, and optional push token so they can sync. Groq concierge answers can use a signed-in session. The Groq API key stays on the server.',
   },
   {
     title: 'Community posts',
@@ -19,7 +19,7 @@ export const PRIVACY_SECTIONS: { title: string; body: string }[] = [
   },
   {
     title: 'What we do not collect',
-    body: 'Apex Vault does not ask for camera, microphone, location, contacts, photos, or advertising identifiers. The Android build keeps permissions minimal.',
+    body: 'Founderloot does not ask for camera, microphone, location, contacts, photos, or advertising identifiers. The Android build keeps permissions minimal.',
   },
   {
     title: 'Sharing',
@@ -27,7 +27,7 @@ export const PRIVACY_SECTIONS: { title: string; body: string }[] = [
   },
   {
     title: 'Retention and deletion',
-    body: 'You can delete your account from Settings. That removes the signed-in account and associated vault, posts, votes, and reports, and clears local Apex Vault data on this device.',
+    body: 'You can delete your account from Settings. That removes the signed-in account and associated vault, posts, votes, and reports, and clears local Founderloot data on this device.',
   },
   {
     title: 'Contact',
@@ -38,11 +38,11 @@ export const PRIVACY_SECTIONS: { title: string; body: string }[] = [
 export const TERMS_SECTIONS: { title: string; body: string }[] = [
   {
     title: 'The service',
-    body: 'Apex Vault helps founders discover public startup programs and share community invite links. Catalog amounts are estimates from public pages and can change. Always confirm eligibility on the official site.',
+    body: 'Founderloot helps founders discover public startup programs and share community invite links. Catalog amounts are estimates from public pages and can change. Always confirm eligibility on the official site.',
   },
   {
     title: 'No invented codes',
-    body: 'Apex Vault does not publish fabricated official promo codes. Community posts are member-submitted. Example posts are labeled and point at official pages.',
+    body: 'Founderloot does not publish fabricated official promo codes. Community posts are member-submitted. Example posts are labeled and point at official pages.',
   },
   {
     title: 'Your account',
@@ -54,7 +54,7 @@ export const TERMS_SECTIONS: { title: string; body: string }[] = [
   },
   {
     title: 'Third-party programs',
-    body: 'Perk providers set their own eligibility, credit amounts, and terms. Apex Vault is not those companies and does not guarantee approval, credits, or continued availability.',
+    body: 'Perk providers set their own eligibility, credit amounts, and terms. Founderloot is not those companies and does not guarantee approval, credits, or continued availability.',
   },
   {
     title: 'Disclaimer',

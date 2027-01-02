@@ -150,7 +150,7 @@ export function ShareReferralModal({
                 <Ionicons name="close" size={20} color={colors.label} />
               </Pressable>
             </View>
-            <Text style={styles.copy}>Post a referral you are allowed to share. Example posts stay labeled, and Apex Vault never invents official promo codes</Text>
+            <Text style={styles.copy}>Post a referral you are allowed to share. Example posts stay labeled, and Founderloot never invents official promo codes</Text>
             <TextInput
               value={draft.platform}
               onChangeText={(platform) => updateDraft({ platform })}

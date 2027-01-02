@@ -1,6 +1,6 @@
-# Apex Vault Admin
+# Founderloot Admin
 
-Standalone admin console for the Apex Vault startup perks platform.
+Standalone admin console for the Founderloot startup perks platform.
 
 ## What it controls
 
@@ -32,7 +32,7 @@ If `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are unset, the
 
 ## Live backend
 
-1. Apply `../../supabase/admin_rls_migration.sql` and `../../supabase/admin_settings_migration.sql` on the Apex Vault Supabase project.
+1. Apply `../../supabase/migrations`, then `../../supabase/admin_rls_migration.sql` and `../../supabase/admin_settings_migration.sql` on the Founderloot Supabase project, including `007_founderloot_brand_copy.sql`.
 2. Create a confirmed Auth user for `admin@audentix.com`.
 3. Set:
    - `NEXT_PUBLIC_SUPABASE_URL`
