@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 
 import { MilestoneLadder } from '@/components/charts';
@@ -10,7 +10,7 @@ import { useAuth } from '@/context/AuthContext';
 import { MILESTONES, useMember } from '@/context/MemberContext';
 import { hapticError, hapticSuccess } from '@/lib/haptics';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { inviteLink } from '@/lib/member';
+import { getConfiguredWebOrigin, inviteLink } from '@/lib/webOrigin';
 import { shareOrCopy } from '@/lib/share';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import type { Palette } from '@/theme/palettes';
@@ -54,6 +54,10 @@ function makeStyles(colors: Palette) {
   };
 }
 
+function subscribeClientReady() {
+  return () => {};
+}
+
 export function ReferralHub() {
   const auth = useAuth();
   const member = useMember();
@@ -61,7 +65,13 @@ export function ReferralHub() {
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState('');
   const { width } = useWindowDimensions();
-  const link = inviteLink(member.profile.inviteCode);
+  // Static HTML has no window size or location. Keep the hydration pass on the
+  // same values, then apply the live viewport and origin after mount.
+  const clientReady = useSyncExternalStore(subscribeClientReady, () => true, () => false);
+  const link = inviteLink(
+    member.profile.inviteCode,
+    clientReady ? undefined : getConfiguredWebOrigin(),
+  );
   const shareMessage = link
     ? `Join Apex Vault with ${member.profile.inviteCode}\n${link}`
     : `Join Apex Vault with invite code ${member.profile.inviteCode}`;
@@ -111,7 +121,7 @@ export function ReferralHub() {
         <Text style={styles.caption}>Your invite code</Text>
         <View style={styles.row}>
           <Text
-            style={[styles.code, width < 360 ? { letterSpacing: 0.6, fontSize: 22 } : null]}
+            style={[styles.code, clientReady && width < 360 ? { letterSpacing: 0.6, fontSize: 22 } : null]}
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.7}>

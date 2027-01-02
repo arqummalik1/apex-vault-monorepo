@@ -55,7 +55,7 @@ function makeStyles(colors: Palette) {
     tagLabel: { ...type.micro, color: colors.secondaryLabel },
     note: { ...type.body, color: colors.secondaryLabel },
     codeRow: {
-      minHeight: 36,
+      minHeight: 44,
       borderRadius: 12,
       paddingHorizontal: 12,
       flexDirection: 'row' as const,
@@ -194,7 +194,11 @@ export function ReferralCard({
           <Ionicons name="share-outline" size={16} color={colors.label} />
           <Text style={styles.actionLabel}>Share</Text>
         </Pressable>
-        <Pressable onPress={onReport} style={{ minHeight: 44, justifyContent: 'center', marginLeft: 'auto' }}>
+        <Pressable
+          onPress={onReport}
+          accessibilityRole="button"
+          accessibilityLabel="Report"
+          style={{ minHeight: 44, minWidth: 44, paddingHorizontal: 8, justifyContent: 'center', alignItems: 'center', marginLeft: 'auto' }}>
           <Text style={styles.report}>Report</Text>
         </Pressable>
       </View>

@@ -6,9 +6,9 @@ The app runs immediately in demo mode: the catalog, vault, and AI concierge all 
 
 ## What you get
 
-- **Discover** — optional 4-tap Match My Perks profile, then ranks programs you can claim today with Eligible Now / Needs Company Email / Needs VC Partner badges and realistic stage values. A floating AI button opens Concierge.
+- **Discover** — optional 4-tap Match My Perks profile, then ranks programs you can claim today with Eligible Now / Needs Company Email / Needs VC Partner badges and realistic stage values. The header Concierge button opens AI Concierge.
 - **Feed** — community posts with invite codes, referral links, visual provider tiles, Good / Bad voting, report, block, and shareable deep links.
-- **AI Concierge** — describe the product, or open Ask AI from a perk or the Discover floating button. Demo mode uses the on-device matcher; Groq is the default Edge Function provider.
+- **AI Concierge** — describe the product, or open Ask AI from a perk or the Discover header button. Demo mode uses the on-device matcher; Groq is the default Edge Function provider.
 - **My Vault** — Saved → Applied → Claimed, notes, and reminders. Local first, Supabase sync when signed in.
 - **Invite** — founder invite ladder, milestones, and a shareable Black Card.
 - **Radar** — scrape telemetry and perk CRUD live in the standalone Admin Dashboard, not in the member tab bar.

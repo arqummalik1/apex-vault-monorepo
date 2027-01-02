@@ -123,9 +123,6 @@ function makeStyles(colors: Palette) {
     saveOn: {
       backgroundColor: colors.savedTint,
     },
-    reserveFab: {
-      paddingRight: 76,
-    },
     skeletonTile: {
       width: 44,
       height: 44,
@@ -147,7 +144,6 @@ export function PerkCard({
   grouped = false,
   first = false,
   last = false,
-  reserveFab = false,
 }: {
   perk: Perk;
   saved: boolean;
@@ -157,7 +153,6 @@ export function PerkCard({
   grouped?: boolean;
   first?: boolean;
   last?: boolean;
-  reserveFab?: boolean;
 }) {
   const eligibility = useEligibility();
   const { colors } = useTheme();
@@ -174,13 +169,12 @@ export function PerkCard({
         grouped && first && styles.first,
         grouped && last && styles.last,
         grouped && !last && styles.separator,
-        reserveFab && styles.reserveFab,
       ]}>
       <Link href={`/perk/${perk.id}`} asChild>
         <Pressable style={styles.main} accessibilityRole="link" accessibilityLabel={`${perk.provider}, ${perk.title}`}>
           <BrandIcon provider={perk.provider} />
           <View style={styles.copy}>
-            <Text style={styles.provider} numberOfLines={1}>
+            <Text style={styles.provider} numberOfLines={2}>
               {perk.provider}
             </Text>
             <Text style={styles.title} numberOfLines={2}>

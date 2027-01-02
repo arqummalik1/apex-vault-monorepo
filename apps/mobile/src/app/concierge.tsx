@@ -28,7 +28,7 @@ import { useKeyboardHeight } from '@/lib/keyboard';
 import { useTheme } from '@/theme/ThemeContext';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import type { Palette } from '@/theme/palettes';
-import { chrome, type } from '@/theme/tokens';
+import { chrome, layout, type } from '@/theme/tokens';
 import type { ChatMessage, Perk } from '@/types/perk';
 
 const PROMPTS = ['What can I claim?', 'Match my perks', 'Explain this offer'];
@@ -196,8 +196,15 @@ function makeStyles(colors: Palette) {
     },
     composerDock: {
       position: 'absolute' as const,
-      left: 16,
-      right: 16,
+      left: 0,
+      right: 0,
+      alignItems: 'center' as const,
+      paddingHorizontal: 16,
+    },
+    column: {
+      width: '100%' as const,
+      maxWidth: layout.tabletMaxContent,
+      alignSelf: 'center' as const,
     },
     composer: {
       minHeight: 56,
@@ -301,6 +308,7 @@ export default function ConciergeScreen() {
   return (
     <View style={[styles.root, { paddingTop: Math.max(insets.top, 12) }]}>
       <LinearGradient colors={[colors.bgSkyTop, colors.bgSky, colors.background]} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 220 }} />
+      <View style={[styles.column, { flex: 1 }]}>
       <View style={styles.header}>
         <Pressable onPress={goBackOrHome} style={styles.backBtn} accessibilityLabel="Back">
           <Ionicons name="chevron-back" size={22} color={colors.label} />
@@ -377,8 +385,10 @@ export default function ConciergeScreen() {
           </Pressable>
         ) : null}
       </ScrollView>
+      </View>
 
       <View pointerEvents="box-none" style={[styles.composerDock, { bottom: composerBottom }]}>
+        <View style={styles.column}>
         <LiquidGlassSurface radius={28} style={styles.composer}>
           <TextInput
             value={input}
@@ -392,6 +402,7 @@ export default function ConciergeScreen() {
             <Ionicons name="arrow-up" size={18} color={colors.onPrimary} />
           </Pressable>
         </LiquidGlassSurface>
+        </View>
       </View>
     </View>
   );

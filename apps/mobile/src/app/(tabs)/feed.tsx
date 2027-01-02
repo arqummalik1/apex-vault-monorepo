@@ -161,7 +161,7 @@ export default function FeedScreen() {
         onPress={() => setSortNew((current) => !current)}
         accessibilityRole="button"
         accessibilityLabel={sortNew ? 'Sort by top' : 'Sort by newest'}
-        style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
+        style={{ minHeight: 44, minWidth: 44, paddingHorizontal: 12, justifyContent: 'center', alignSelf: 'flex-start' }}>
         <Text style={[type.caption, { color: colors.secondaryLabel }]}>{sortNew ? 'New' : 'Top'}</Text>
       </Pressable>
 
