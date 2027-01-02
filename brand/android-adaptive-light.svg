@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <clipPath id="iconClip"><circle cx="512" cy="512" r="512"/></clipPath>
+    
+      <radialGradient id="bgGrad" cx="50%" cy="14%" r="92%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="56%" stop-color="#F2F3F7"/>
+        <stop offset="100%" stop-color="#E3E5ED"/>
+      </radialGradient>
+      <radialGradient id="ambientCaustic" cx="48%" cy="46%" r="46%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="tileRim" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0.14"/>
+      </linearGradient>
+
+      <!-- LIGHT MODE v3: Rich Smoky-Obsidian Crystal Glass on Porcelain (HIGH CONTRAST, ZERO WASHOUT!) -->
+      <!-- Front plane: sleek smoked obsidian crystal with translucent mid-body & crisp white specular highlight -->
+      <linearGradient id="glassFrontFill" x1="12%" y1="4%" x2="88%" y2="96%">
+        <stop offset="0%" stop-color="#525766" stop-opacity="0.92"/>
+        <stop offset="28%" stop-color="#282B34" stop-opacity="0.88"/>
+        <stop offset="68%" stop-color="#12141A" stop-opacity="0.92"/>
+        <stop offset="100%" stop-color="#323642" stop-opacity="0.90"/>
+      </linearGradient>
+      <!-- Back plane: lighter translucent smoked quartz so overlapping planes clearly separate & refract -->
+      <linearGradient id="glassBackFill" x1="10%" y1="6%" x2="90%" y2="94%">
+        <stop offset="0%" stop-color="#8A91A2" stop-opacity="0.82"/>
+        <stop offset="36%" stop-color="#525766" stop-opacity="0.78"/>
+        <stop offset="76%" stop-color="#2B2F3A" stop-opacity="0.84"/>
+        <stop offset="100%" stop-color="#4A4F5E" stop-opacity="0.82"/>
+      </linearGradient>
+      <!-- Mid plane (for 3-plane objects like Penrose Paradox) -->
+      <linearGradient id="glassMidFill" x1="14%" y1="5%" x2="86%" y2="95%">
+        <stop offset="0%" stop-color="#6C7282" stop-opacity="0.88"/>
+        <stop offset="40%" stop-color="#3A3E4A" stop-opacity="0.86"/>
+        <stop offset="80%" stop-color="#1C1F28" stop-opacity="0.90"/>
+        <stop offset="100%" stop-color="#3E4350" stop-opacity="0.88"/>
+      </linearGradient>
+      <!-- Brilliant studio specular reflection across curved dark glass -->
+      <linearGradient id="glassSheen" x1="10%" y1="0%" x2="64%" y2="78%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.74"/>
+        <stop offset="26%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+        <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+        <stop offset="86%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      </linearGradient>
+      <!-- Strong crisp rim light (bright white top-left catch + obsidian edge bottom-right) -->
+      <linearGradient id="rimFront" x1="8%" y1="0%" x2="92%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+        <stop offset="32%" stop-color="#D4DAE6" stop-opacity="0.58"/>
+        <stop offset="68%" stop-color="#12141A" stop-opacity="0.65"/>
+        <stop offset="100%" stop-color="#050608" stop-opacity="0.88"/>
+      </linearGradient>
+      <linearGradient id="rimBack" x1="8%" y1="0%" x2="92%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.86"/>
+        <stop offset="45%" stop-color="#282B34" stop-opacity="0.55"/>
+        <stop offset="100%" stop-color="#08090D" stop-opacity="0.82"/>
+      </linearGradient>
+      <linearGradient id="innerDepth" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+        <stop offset="55%" stop-color="#08090D" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0.62"/>
+      </linearGradient>
+
+      <!-- Clearly darker, defined multi-stage shadows on light background -->
+      <filter id="shadowBack" x="-30%" y="-30%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="28" stdDeviation="24" flood-color="#090B10" flood-opacity="0.30"/>
+        <feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#090B10" flood-opacity="0.28"/>
+      </filter>
+      <filter id="shadowFront" x="-35%" y="-35%" width="170%" height="170%">
+        <feDropShadow dx="0" dy="26" stdDeviation="20" flood-color="#090B10" flood-opacity="0.36"/>
+        <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#090B10" flood-opacity="0.32"/>
+      </filter>
+      <filter id="softBlur" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="7"/>
+      </filter>
+    
+    
+          <path id="gRL" d="M 186 512 A 162 162 0 1 0 510 512 A 162 162 0 1 0 186 512 Z M 256 512 A 92 92 0 1 1 440 512 A 92 92 0 1 1 256 512 Z" fill-rule="evenodd"/>
+          <path id="gRR" d="M 514 512 A 162 162 0 1 0 838 512 A 162 162 0 1 0 514 512 Z M 584 512 A 92 92 0 1 1 768 512 A 92 92 0 1 1 584 512 Z" fill-rule="evenodd"/>
+          <path id="gPL" d="M 332 482 A 52 52 0 1 0 436 482 A 52 52 0 1 0 332 482 Z"/>
+          <path id="gPR" d="M 660 482 A 52 52 0 1 0 764 482 A 52 52 0 1 0 660 482 Z"/>
+          <clipPath id="clip-gRL"><use href="#gRL"/></clipPath>
+          <clipPath id="clip-gRR"><use href="#gRR"/></clipPath>
+          <clipPath id="clip-gPL"><use href="#gPL"/></clipPath>
+          <clipPath id="clip-gPR"><use href="#gPR"/></clipPath>
+        
+  </defs>
+  <g clip-path="url(#iconClip)">
+    <rect width="1024" height="1024" fill="url(#bgGrad)"/>
+    <circle cx="512" cy="480" r="460" fill="url(#ambientCaustic)"/>
+    <g transform="translate(512 512) scale(0.80) translate(-512 -512)">
+      
+          
+    <g filter="url(#shadowBack)">
+      <use href="#gRL" fill="url(#glassBackFill)"/>
+      <g clip-path="url(#clip-gRL)">
+        <use href="#gRL" fill="url(#glassSheen)"/>
+        <use href="#gRL" fill="none" stroke="url(#innerDepth)" stroke-width="24" opacity="0.56" filter="url(#softBlur)"/>
+        <use href="#gRL" fill="none" stroke="#FFFFFF" stroke-width="11" transform="translate(5, 6)" opacity="0.76" filter="url(#softBlur)"/>
+        <use href="#gRL" fill="none" stroke="#FFFFFF" stroke-width="4" transform="translate(2.5, 3)" opacity="0.76"/>
+      </g>
+      <use href="#gRL" fill="none" stroke="url(#rimBack)" stroke-width="3.5"/>
+    </g>
+  
+          
+    <g filter="url(#shadowBack)">
+      <use href="#gRR" fill="url(#glassBackFill)"/>
+      <g clip-path="url(#clip-gRR)">
+        <use href="#gRR" fill="url(#glassSheen)"/>
+        <use href="#gRR" fill="none" stroke="url(#innerDepth)" stroke-width="24" opacity="0.56" filter="url(#softBlur)"/>
+        <use href="#gRR" fill="none" stroke="#FFFFFF" stroke-width="11" transform="translate(5, 6)" opacity="0.76" filter="url(#softBlur)"/>
+        <use href="#gRR" fill="none" stroke="#FFFFFF" stroke-width="4" transform="translate(2.5, 3)" opacity="0.76"/>
+      </g>
+      <use href="#gRR" fill="none" stroke="url(#rimBack)" stroke-width="3.5"/>
+    </g>
+  
+          
+    <g filter="url(#shadowFront)">
+      <use href="#gPL" fill="url(#glassFrontFill)"/>
+      <g clip-path="url(#clip-gPL)">
+        <use href="#gPL" fill="url(#glassSheen)"/>
+        <use href="#gPL" fill="none" stroke="url(#innerDepth)" stroke-width="24" opacity="0.56" filter="url(#softBlur)"/>
+        <use href="#gPL" fill="none" stroke="#FFFFFF" stroke-width="11" transform="translate(5, 6)" opacity="0.9" filter="url(#softBlur)"/>
+        <use href="#gPL" fill="none" stroke="#FFFFFF" stroke-width="4" transform="translate(2.5, 3)" opacity="0.9"/>
+      </g>
+      <use href="#gPL" fill="none" stroke="url(#rimFront)" stroke-width="3.5"/>
+    </g>
+  
+          
+    <g filter="url(#shadowFront)">
+      <use href="#gPR" fill="url(#glassFrontFill)"/>
+      <g clip-path="url(#clip-gPR)">
+        <use href="#gPR" fill="url(#glassSheen)"/>
+        <use href="#gPR" fill="none" stroke="url(#innerDepth)" stroke-width="24" opacity="0.56" filter="url(#softBlur)"/>
+        <use href="#gPR" fill="none" stroke="#FFFFFF" stroke-width="11" transform="translate(5, 6)" opacity="0.9" filter="url(#softBlur)"/>
+        <use href="#gPR" fill="none" stroke="#FFFFFF" stroke-width="4" transform="translate(2.5, 3)" opacity="0.9"/>
+      </g>
+      <use href="#gPR" fill="none" stroke="url(#rimFront)" stroke-width="3.5"/>
+    </g>
+  
+        
+    </g>
+    <circle cx="512" cy="512" r="509" fill="none" stroke="url(#tileRim)" stroke-width="6"/>
+  </g>
+</svg>

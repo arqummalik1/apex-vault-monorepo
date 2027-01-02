@@ -2,7 +2,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { KeyRound, Link2, Moon, Shield, Sun } from "lucide-react";
+import { KeyRound, Link2, Moon, Sun } from "lucide-react";
 import {
   ADMIN_REJECT_MESSAGE,
   DEMO_COOKIE,
@@ -13,6 +13,7 @@ import {
 } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/client";
 import { Button, Field, Input } from "@/components/ui";
+import { BrandLogo } from "@/components/brand-logo";
 import { useTheme } from "@/components/theme";
 import { Suspense } from "react";
 
@@ -128,9 +129,7 @@ function LoginForm() {
       <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
         <div className="mb-6 flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="rounded-lg border border-[var(--accent)] p-2 text-[var(--accent)]">
-              <Shield className="size-5" />
-            </div>
+            <BrandLogo variant="mark" />
             <div>
               <h1 className="text-xl font-semibold tracking-tight">Founderloot Admin</h1>
               <p className="mt-1 text-sm text-[var(--muted)]">{helper}</p>
