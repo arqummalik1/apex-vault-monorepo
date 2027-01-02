@@ -91,12 +91,6 @@ export const chrome = {
   scrollClearance: 12,
 } as const;
 
-export function contentMaxWidth(viewportWidth: number) {
-  if (viewportWidth >= layout.desktopBreakpoint) return layout.maxContent;
-  if (viewportWidth >= layout.tabletBreakpoint) return layout.tabletMaxContent;
-  return layout.maxContent;
-}
-
 export function tabBarReserved(bottomInset: number) {
   return chrome.tabBarHeight + Math.max(bottomInset, 10);
 }

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SkyClouds } from '@/components/illustrations';
 import { useTheme } from '@/theme/ThemeContext';
-import { chrome, contentMaxWidth, layout, spacing, tabBarReserved } from '@/theme/tokens';
+import { chrome, layout, spacing, tabBarReserved } from '@/theme/tokens';
 
 export function Screen({
   children,
@@ -30,7 +30,7 @@ export function Screen({
   const paddingBottom =
     (tabbed ? tabBarReserved(insets.bottom) + chrome.scrollClearance : Math.max(insets.bottom, 16) + 16) + extraBottom;
   const paddingHorizontal = desktop ? 32 : layout.inset;
-  const maxWidth = contentMaxWidth(width);
+  const maxWidth = layout.tabletMaxContent;
 
   const atmosphere = (
     <View pointerEvents="none" style={styles.sky}>
@@ -72,6 +72,8 @@ const styles = StyleSheet.create({
   },
   inner: {
     width: '100%',
+    maxWidth: layout.tabletMaxContent,
+    alignSelf: 'center',
     gap: spacing.xxl,
   },
   fill: {

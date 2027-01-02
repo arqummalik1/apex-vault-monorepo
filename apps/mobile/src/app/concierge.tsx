@@ -8,7 +8,6 @@ import {
   Text,
   TextInput,
   View,
-  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,7 +28,7 @@ import { useKeyboardHeight } from '@/lib/keyboard';
 import { useTheme } from '@/theme/ThemeContext';
 import { useThemedStyles } from '@/theme/useThemedStyles';
 import type { Palette } from '@/theme/palettes';
-import { chrome, contentMaxWidth, layout, type } from '@/theme/tokens';
+import { chrome, layout, type } from '@/theme/tokens';
 import type { ChatMessage, Perk } from '@/types/perk';
 
 const PROMPTS = ['What can I claim?', 'Match my perks', 'Explain this offer'];
@@ -204,6 +203,7 @@ function makeStyles(colors: Palette) {
     },
     column: {
       width: '100%' as const,
+      maxWidth: layout.tabletMaxContent,
       alignSelf: 'center' as const,
     },
     composer: {
@@ -239,8 +239,6 @@ export default function ConciergeScreen() {
   const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
-  const { width: viewportWidth } = useWindowDimensions();
-  const columnMaxWidth = viewportWidth >= layout.tabletBreakpoint ? contentMaxWidth(viewportWidth) : undefined;
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([welcomeMessage()]);
@@ -310,7 +308,7 @@ export default function ConciergeScreen() {
   return (
     <View style={[styles.root, { paddingTop: Math.max(insets.top, 12) }]}>
       <LinearGradient colors={[colors.bgSkyTop, colors.bgSky, colors.background]} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 220 }} />
-      <View style={[styles.column, { flex: 1, maxWidth: columnMaxWidth }]}>
+      <View style={[styles.column, { flex: 1 }]}>
       <View style={styles.header}>
         <Pressable onPress={goBackOrHome} style={styles.backBtn} accessibilityLabel="Back">
           <Ionicons name="chevron-back" size={22} color={colors.label} />
@@ -390,7 +388,7 @@ export default function ConciergeScreen() {
       </View>
 
       <View pointerEvents="box-none" style={[styles.composerDock, { bottom: composerBottom }]}>
-        <View style={[styles.column, { maxWidth: columnMaxWidth }]}>
+        <View style={styles.column}>
         <LiquidGlassSurface radius={28} style={styles.composer}>
           <TextInput
             value={input}

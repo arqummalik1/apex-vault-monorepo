@@ -2,8 +2,8 @@
 /* eslint-disable react-hooks/refs */
 import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,9 +11,28 @@ import { LiquidGlassSurface } from '@/components/LiquidGlassSurface';
 import { hapticImpact, hapticSelection } from '@/lib/haptics';
 import { useTabBarHidden } from '@/lib/keyboard';
 import { useTheme } from '@/theme/ThemeContext';
-import { chrome, contentMaxWidth, fonts, layout } from '@/theme/tokens';
+import { chrome, fonts, layout } from '@/theme/tokens';
 
 const LENS_INSET = 8;
+const SLIDE_THRESHOLD = 10;
+
+function subscribeMounted() {
+  return () => {};
+}
+
+function TabIcon({
+  name,
+  color,
+}: {
+  name: keyof typeof Ionicons.glyphMap;
+  color: string;
+}) {
+  // Ionicons renders an empty Text until its font loads. useSyncExternalStore
+  // keeps the server snapshot on the hydration pass, then swaps in the icon.
+  const ready = useSyncExternalStore(subscribeMounted, () => true, () => false);
+  if (!ready) return <Text />;
+  return <Ionicons name={name} size={24} color={color} />;
+}
 
 const ICONS: Record<string, { idle: keyof typeof Ionicons.glyphMap; active: keyof typeof Ionicons.glyphMap }> = {
   index: { idle: 'grid-outline', active: 'grid' },
@@ -26,14 +45,14 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
   const insets = useSafeAreaInsets();
   const hidden = useTabBarHidden();
   const { colors } = useTheme();
-  const { width: viewportWidth } = useWindowDimensions();
-  const tablet = viewportWidth >= layout.tabletBreakpoint;
-  const barMaxWidth = tablet ? contentMaxWidth(viewportWidth) : undefined;
   const [width, setWidth] = useState(0);
   const [preview, setPreview] = useState(state.index);
   const [interacting, setInteracting] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const ticked = useRef(false);
+  const tickedTabs = useRef(new Set<number>());
+  const sliding = useRef(false);
+  const startX = useRef(0);
+  const lastHoveredIndex = useRef(state.index);
   const pointerCommitted = useRef(false);
   const widthRef = useRef(0);
   const previewRef = useRef(state.index);
@@ -72,8 +91,8 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     if (!route) return;
     const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
     if (index !== state.index && !event.defaultPrevented) navigateToTab(route.key);
-    const skipCommitHaptic = ticked.current;
-    ticked.current = false;
+    const skipCommitHaptic = tickedTabs.current.has(index);
+    tickedTabs.current.clear();
     if (index !== state.index && !skipCommitHaptic) void hapticImpact('light');
   }
 
@@ -84,10 +103,13 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
   }
 
   function begin(x: number) {
-    ticked.current = false;
+    tickedTabs.current.clear();
+    sliding.current = false;
+    startX.current = x;
     pointerCommitted.current = false;
     setInteracting(true);
     const next = indexForX(x);
+    lastHoveredIndex.current = next;
     previewRef.current = next;
     setPreview(next);
     lensX.setValue(x);
@@ -103,11 +125,17 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     const slot = widthRef.current / count;
     const half = slot / 2;
     lensX.setValue(Math.max(half, Math.min(widthRef.current - half, x)));
+    if (!sliding.current && Math.abs(x - startX.current) >= SLIDE_THRESHOLD) {
+      sliding.current = true;
+      lastHoveredIndex.current = indexForX(startX.current);
+    }
+    if (!sliding.current) return;
     const next = indexForX(x);
-    if (next !== previewRef.current) {
+    if (next !== lastHoveredIndex.current) {
+      lastHoveredIndex.current = next;
       previewRef.current = next;
       setPreview(next);
-      ticked.current = true;
+      tickedTabs.current.add(next);
       hapticTick();
     }
   }
@@ -144,7 +172,8 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
     lift.setValue(0);
     setPreview(state.index);
     setInteracting(false);
-    ticked.current = false;
+    tickedTabs.current.clear();
+    sliding.current = false;
   }
 
   const pan = useMemo(
@@ -181,8 +210,7 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
           }}
           style={[
             styles.bar,
-            { width: '100%', maxWidth: barMaxWidth },
-            Platform.OS === 'web' ? ({ touchAction: 'none' } as object) : null,
+            Platform.OS === 'web' ? ({ touchAction: 'none', userSelect: 'none' } as object) : null,
           ]}>
           <LiquidGlassSurface radius={32} style={styles.glass} interactive>
             <Animated.View
@@ -226,9 +254,8 @@ export function LiquidGlassTabBar({ state, descriptors, emitter, navigateToTab }
                     }}
                     onAccessibilityTap={() => commit(index)}
                     style={styles.item}>
-                    <Ionicons
+                    <TabIcon
                       name={selected ? icons.active : icons.idle}
-                      size={24}
                       color={selected ? colors.label : colors.inkMuted}
                     />
                     <Text
@@ -263,6 +290,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   bar: {
+    width: '100%',
+    maxWidth: layout.tabletMaxContent,
+    alignSelf: 'center',
     height: chrome.tabBarHeight,
   },
   glass: {
