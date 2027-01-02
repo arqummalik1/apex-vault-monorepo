@@ -37,9 +37,9 @@ export default function InviteCaptureScreen() {
       </Text>
       <Text style={[type.callout, { color: colors.secondaryLabel }]}>
         {status === 'invalid'
-          ? 'This invite is invalid or belongs to this device. Ask for a current Apex Vault code.'
+          ? 'This invite is invalid or belongs to this device. Ask for a current Founderloot code.'
           : status === 'saved'
-            ? 'Sign in and save a perk to qualify this Apex Vault invite'
+            ? 'Sign in and save a perk to qualify this Founderloot invite'
             : 'Saving this invite on this device'}
       </Text>
       {status !== 'pending' ? <PrimaryButton label="Back to Discover" onPress={() => router.replace('/')} /> : null}

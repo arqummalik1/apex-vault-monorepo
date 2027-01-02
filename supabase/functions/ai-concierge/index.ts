@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
     const [runtimeSettings, controls] = await Promise.all([loadRuntimeSettings(supabase), loadAppControls(supabase)]);
     if (controls.maintenance_mode) {
       return Response.json(
-        { error: controls.maintenance_notice || 'Apex Vault is undergoing scheduled maintenance.' },
+        { error: controls.maintenance_notice || 'Founderloot is undergoing scheduled maintenance.' },
         { status: 503, headers: cors },
       );
     }

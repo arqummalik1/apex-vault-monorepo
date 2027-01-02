@@ -1,4 +1,4 @@
--- Apex Vault initial schema
+-- Founderloot initial schema
 -- Apply in the Supabase SQL editor or with the Supabase CLI.
 
 create extension if not exists "pgcrypto";

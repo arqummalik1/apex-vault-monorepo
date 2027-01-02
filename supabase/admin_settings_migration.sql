@@ -1,4 +1,4 @@
--- Apex Vault admin settings
+-- Founderloot admin settings
 -- Project: wcajtlhtwjwrdfgkvabv
 -- Admin-only key/value store for AI providers, backend secrets, and mobile/OAuth config.
 -- Requires public.is_apex_admin() from supabase/admin_rls_migration.sql.

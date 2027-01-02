@@ -28,7 +28,7 @@ export async function deleteAccountAndLocalData(): Promise<{ remoteDeleted: bool
     remoteDeleted,
     message: remoteDeleted
       ? 'Account deleted. Vault, posts, votes, and reports were removed.'
-      : 'Local Apex Vault data on this device was deleted.',
+      : 'Local Founderloot data on this device was deleted.',
   };
 }
 

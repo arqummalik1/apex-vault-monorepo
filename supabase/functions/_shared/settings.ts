@@ -43,7 +43,7 @@ const SETTING_KEYS: (keyof RuntimeSettings)[] = [
 
 const DEFAULT_CONTROLS: AppControls = {
   maintenance_mode: false,
-  maintenance_notice: 'Apex Vault is undergoing scheduled maintenance.',
+  maintenance_notice: 'Founderloot is undergoing scheduled maintenance.',
   concierge_enabled: true,
   community_feed_enabled: true,
   scrape_enabled: true,

@@ -43,7 +43,7 @@ export function MembershipCard({
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <ApexMark color={membership.text} />
-              <Text style={[type.wordmark, { color: membership.text }]}>Apex Vault</Text>
+              <Text style={[type.wordmark, { color: membership.text }]}>Founderloot</Text>
             </View>
             {tierLabel ? (
               <View style={{ paddingHorizontal: 10, height: 24, borderRadius: 999, backgroundColor: membership.pill, justifyContent: 'center' }}>

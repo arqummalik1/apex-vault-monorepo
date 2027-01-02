@@ -132,7 +132,7 @@ function LoginForm() {
               <Shield className="size-5" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold tracking-tight">Apex Vault Admin</h1>
+              <h1 className="text-xl font-semibold tracking-tight">Founderloot Admin</h1>
               <p className="mt-1 text-sm text-[var(--muted)]">{helper}</p>
             </div>
           </div>

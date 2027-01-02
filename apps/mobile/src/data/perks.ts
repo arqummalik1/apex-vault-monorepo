@@ -83,7 +83,7 @@ export const PERKS: Perk[] = [
     featured: true,
     officialUrl: 'https://aws.amazon.com/activate/',
     inviteCode: null,
-    inviteNote: 'Portfolio amounts require an Organization ID from an AWS Activate Provider. Apex Vault does not issue those codes.',
+    inviteNote: 'Portfolio amounts require an Organization ID from an AWS Activate Provider. Founderloot does not issue those codes.',
     eligibility: [
       'Pre-Series B and founded in the last 10 years',
       'AWS account already on a paid tier plan',
@@ -114,7 +114,7 @@ export const PERKS: Perk[] = [
     featured: true,
     officialUrl: 'https://www.microsoft.com/en-us/startups',
     inviteCode: null,
-    inviteNote: 'Investor Network referral codes come from participating investors. Apex Vault does not publish or invent those codes.',
+    inviteNote: 'Investor Network referral codes come from participating investors. Founderloot does not publish or invent those codes.',
     eligibility: [
       'Privately held, for-profit software product or service',
       'Headquarters in a country where Azure is available',
@@ -301,7 +301,7 @@ export const PERKS: Perk[] = [
     featured: false,
     officialUrl: 'https://www.notion.com/startups',
     inviteCode: null,
-    inviteNote: 'The 6-month tier is for teams affiliated with select Notion startup partners. Apex Vault does not issue partner codes.',
+    inviteNote: 'The 6-month tier is for teams affiliated with select Notion startup partners. Founderloot does not issue partner codes.',
     eligibility: [
       'Non-paying Notion customer with no previous Notion promotion',
       'Work email required; consumer inboxes are ineligible',
@@ -698,7 +698,7 @@ export const PERKS: Perk[] = [
     featured: false,
     officialUrl: 'https://github.com/enterprise/startups',
     inviteCode: null,
-    inviteNote: 'GitHub for Startups has no self-serve route. Ask an approved partner for their referral. Apex Vault does not publish partner codes.',
+    inviteNote: 'GitHub for Startups has no self-serve route. Ask an approved partner for their referral. Founderloot does not publish partner codes.',
     eligibility: [
       'Affiliated with an approved GitHub for Startups partner',
       'Outside equity funding, Series B or earlier',

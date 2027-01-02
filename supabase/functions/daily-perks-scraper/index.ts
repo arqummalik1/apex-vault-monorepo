@@ -208,7 +208,7 @@ Deno.serve(async (req) => {
 
   if (controls.maintenance_mode) {
     return Response.json(
-      { error: controls.maintenance_notice || 'Apex Vault is undergoing scheduled maintenance.' },
+      { error: controls.maintenance_notice || 'Founderloot is undergoing scheduled maintenance.' },
       { status: 503, headers: cors },
     );
   }
@@ -245,7 +245,7 @@ Deno.serve(async (req) => {
         if (!isAllowedSourceUrl(source.url)) {
           throw new Error('source url must be https');
         }
-        const page = await fetch(source.url, { headers: { 'User-Agent': 'ApexVaultBot/1.0' } });
+        const page = await fetch(source.url, { headers: { 'User-Agent': 'FounderlootBot/1.0' } });
         const html = await page.text();
         const text = stripHtml(html);
         const parsed = await parseWithProvider(settings, source, text);
@@ -267,7 +267,7 @@ Deno.serve(async (req) => {
             featured: false,
             official_url: perk.officialUrl,
             invite_code: null,
-            invite_note: 'Apply on the official page. Apex Vault does not invent promo codes.',
+            invite_note: 'Apply on the official page. Founderloot does not invent promo codes.',
             eligibility: perk.eligibility ?? [],
             claim_steps: perk.claimSteps ?? [],
             tags: perk.tags ?? [],

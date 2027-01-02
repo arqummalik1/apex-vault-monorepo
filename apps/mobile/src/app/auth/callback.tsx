@@ -21,7 +21,7 @@ export default function AuthCallbackScreen() {
 
   return (
     <Screen tabbed={false}>
-      <Text style={[type.detailTitle, { color: colors.label }]}>Apex Vault</Text>
+      <Text style={[type.detailTitle, { color: colors.label }]}>Founderloot</Text>
       <Text style={[type.callout, { color: colors.secondaryLabel }]}>{status}</Text>
     </Screen>
   );
