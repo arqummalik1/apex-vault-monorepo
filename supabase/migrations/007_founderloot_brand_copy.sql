@@ -3,11 +3,13 @@
 
 update public.app_settings
 set
-  value = '"Founderloot is undergoing scheduled maintenance."'::jsonb,
+  value = to_jsonb(replace(value #>> '{}', 'Apex Vault', 'Founderloot')),
   updated_at = now()
 where key = 'maintenance_notice'
-  and value = '"Apex Vault is undergoing scheduled maintenance."'::jsonb;
+  and (value #>> '{}') like '%Apex Vault%';
 
 update public.perks
-set invite_note = replace(invite_note, 'Apex Vault', 'Founderloot')
+set
+  invite_note = replace(invite_note, 'Apex Vault', 'Founderloot'),
+  updated_at = now()
 where invite_note like '%Apex Vault%';

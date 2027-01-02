@@ -105,7 +105,7 @@ Answer as follows for the current app:
 2. Create the Android app in Play Console with package `com.apexvault.app`.
 3. Replace the submit stub values in `eas.json`.
 4. Put the Play service-account JSON at `credentials/google-play-service-account.json` (gitignored).
-5. Apply Supabase migrations `001`, `002`, `003_tighten_rls`, `003_referrals_auth_push`, and `004` if you are shipping cloud accounts.
+5. Apply Supabase migrations `001` through `007_founderloot_brand_copy` if you are shipping cloud accounts.
 6. Enable Google and Apple in Supabase Auth. Add redirect URLs `apexvault://auth/callback` and your web `/auth/callback`. For Apple, create a Services ID and Sign in with Apple key, and add bundle ID `com.apexvault.app` to Apple Client IDs for native iOS. For Google, create a Web OAuth client and paste the client ID and secret into Supabase. Native Google uses the `apexvault://auth/callback` deep link.
 7. Replace `support@apexvault.app` in `src/data/legal.ts` with a monitored inbox.
 8. Host Privacy Policy and Terms at public URLs.

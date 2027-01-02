@@ -58,7 +58,7 @@ As of August 2026, `llama-3.3-70b-versatile` is no longer on Groq’s free plan.
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Run `../../supabase/migrations/001_initial_schema.sql` in the SQL editor.
-3. Run `../../supabase/migrations/002_community_referrals.sql`, then `../../supabase/migrations/003_tighten_rls.sql`, then `../../supabase/migrations/003_referrals_auth_push.sql`, then `../../supabase/migrations/004_account_and_moderation.sql`, then `../../supabase/migrations/005_eligibility_profile.sql`.
+3. Run `../../supabase/migrations/002_community_referrals.sql`, then `../../supabase/migrations/003_tighten_rls.sql`, then `../../supabase/migrations/003_referrals_auth_push.sql`, then `../../supabase/migrations/004_account_and_moderation.sql`, then `../../supabase/migrations/005_eligibility_profile.sql`, then `../../supabase/migrations/006_security_and_rls_hygiene.sql`, then `../../supabase/migrations/007_founderloot_brand_copy.sql`.
 4. Run `../../supabase/seed.sql`.
 5. Deploy the Edge Functions:
 
